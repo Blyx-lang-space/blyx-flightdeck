@@ -1,0 +1,25 @@
+// Compress a gradient to one sign and one row scale and carry the untransmitted residual to the next step.
+use graph_io;
+
+pub fn fd_error_feedback(rows: i64, width: i64) {
+    println!("module {");
+    fd_line("  func.func @main(%grad: tensor<RRxWWxf32>, %residual: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
+    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v1 = stablehlo.add %grad, %residual : tensor<RRxWWxf32>", rows, width);
+    // corrected = grad+residual
+    fd_line("    %v2 = stablehlo.abs %v1 : tensor<RRxWWxf32>", rows, width);
+    println!("    %v3 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>");
+    fd_line("    %v4 = stablehlo.reduce(%v2 init: %v3) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
+    fd_line("    %v5 = stablehlo.broadcast_in_dim %v4, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v6 = stablehlo.constant dense<WW.0> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v7 = stablehlo.divide %v5, %v6 : tensor<RRxWWxf32>", rows, width);
+    // scale = mean(abs(corrected))
+    fd_line("    %v8 = stablehlo.sign %v1 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v9 = stablehlo.multiply %v7, %v8 : tensor<RRxWWxf32>", rows, width);
+    // sent = scale*sign(corrected)
+    fd_line("    %v10 = stablehlo.subtract %v1, %v9 : tensor<RRxWWxf32>", rows, width);
+    // carry = corrected-sent
+    fd_line("    return %v9, %v10, %v7 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
+    println!("  }");
+    println!("}");
+}

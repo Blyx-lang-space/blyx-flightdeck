@@ -8,7 +8,7 @@ jobs:
       matrix:
         include:
           - {os: ubuntu-latest, target: x86_64-unknown-linux-gnu, sha: bcbd5fe88a9f8bee4151f00e451e2a5e1047ea9f22b37337861bf0cf1774c482}
-          - {os: macos-14, target: aarch64-apple-darwin, sha: 6ff485ed07ef053b6466909fd5db089bfcafdaab8acb5dec3e7ae9a9b9f56f3c}
+          - {os: macos-latest, target: aarch64-apple-darwin, sha: 6ff485ed07ef053b6466909fd5db089bfcafdaab8acb5dec3e7ae9a9b9f56f3c}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

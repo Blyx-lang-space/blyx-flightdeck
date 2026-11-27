@@ -1,0 +1,3 @@
+[package]
+name = "fd_int8_roundtrip"
+version = "0.1.0"

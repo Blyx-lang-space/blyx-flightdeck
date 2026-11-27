@@ -1,0 +1,25 @@
+// Advance an exponential-moving-average teacher and track the mean squared gap from the current student. Decay lies in [0,1].
+use graph_io;
+
+pub fn fd_teacher_ema(rows: i64, width: i64) {
+    println!("module {");
+    fd_line("  func.func @main(%teacher: tensor<RRxWWxf32>, %student: tensor<RRxWWxf32>, %decay: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
+    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v1 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v2 = stablehlo.subtract %v1, %decay : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v3 = stablehlo.subtract %student, %teacher : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v4 = stablehlo.multiply %v2, %v3 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v5 = stablehlo.add %teacher, %v4 : tensor<RRxWWxf32>", rows, width);
+    // updated = teacher+((1-decay)*(student-teacher))
+    fd_line("    %v6 = stablehlo.subtract %student, %v5 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v7 = stablehlo.multiply %v6, %v6 : tensor<RRxWWxf32>", rows, width);
+    println!("    %v8 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>");
+    fd_line("    %v9 = stablehlo.reduce(%v7 init: %v8) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
+    fd_line("    %v10 = stablehlo.broadcast_in_dim %v9, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v11 = stablehlo.constant dense<WW.0> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v12 = stablehlo.divide %v10, %v11 : tensor<RRxWWxf32>", rows, width);
+    // gap = mean((student-updated)*(student-updated))
+    fd_line("    return %v5, %v12 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
+    println!("  }");
+    println!("}");
+}

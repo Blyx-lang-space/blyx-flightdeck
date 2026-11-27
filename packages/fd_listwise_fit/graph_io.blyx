@@ -1,0 +1,22 @@
+use std::cli;
+use std::text;
+
+pub fn fd_line(template: str, rows: i64, width: i64) {
+    let shaped = args_join(text_split(template, "RR"), int_text(rows));
+    println!(args_join(text_split(shaped, "WW"), int_text(width)));
+}
+
+pub fn fd_dimension(word: str) -> i64 {
+    let mut rest = word;
+    let mut total = 0;
+    while rest != "" {
+        let mut digit = 0;
+        while digit < 10 && !text_starts(rest, int_text(digit)) { digit += 1; }
+        if digit == 10 { stderr_line("Dimensions must be decimal integers."); process_exit(2); }
+        total = total * 10 + digit;
+        if total > 1048576 { stderr_line("Dimension exceeds 1048576."); process_exit(2); }
+        rest = text_after(rest, int_text(digit));
+    }
+    if total == 0 { stderr_line("Dimensions must be positive."); process_exit(2); }
+    total
+}

@@ -1,0 +1,3 @@
+[package]
+name = "fd_quantile_fit"
+version = "0.1.0"
