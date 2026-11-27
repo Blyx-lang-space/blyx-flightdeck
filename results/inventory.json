@@ -1,0 +1,1378 @@
+[
+  {
+    "name": "BlyxTorch",
+    "category": "framework",
+    "group": "Neural networks",
+    "version": "0.5.0",
+    "pass": true,
+    "description": "Train neural networks on CPU or Vulkan GPU, differentiate Ry/CNOT circuits on CPU and export OpenQASM 3."
+  },
+  {
+    "name": "LinearFit",
+    "category": "framework",
+    "group": "Training and uncertainty",
+    "version": "0.2.0",
+    "pass": true,
+    "description": "Fit single-feature or ridge regression, train a bilinear model on paired features and inspect individual matrix coefficients."
+  },
+  {
+    "name": "Conformal",
+    "category": "framework",
+    "group": "Training and uncertainty",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Calibrate a regression interval from held-out errors and measure coverage on a separate test set."
+  },
+  {
+    "name": "Moments",
+    "category": "library",
+    "group": "Training and uncertainty",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Summarize paired observations as they arrive and merge statistics from independent batches."
+  },
+  {
+    "name": "ResidualWatch",
+    "category": "framework",
+    "group": "Production monitoring",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Monitor prediction drift by detecting sustained upward or downward changes in errors against a frozen reference period."
+  },
+  {
+    "name": "CUSUM",
+    "category": "library",
+    "group": "Production monitoring",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Detect persistent shifts in a sequence of standardized observations with a two-sided cumulative sum."
+  },
+  {
+    "name": "ModelGate",
+    "category": "framework",
+    "group": "Evaluation and retrieval",
+    "version": "0.1.2",
+    "pass": true,
+    "description": "Compare two binary classifiers on the same observations and stop a release when mistake costs or Brier score regress."
+  },
+  {
+    "name": "Classification",
+    "category": "library",
+    "group": "Evaluation and retrieval",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Measure threshold decisions, false alarms, missed positives and their costs."
+  },
+  {
+    "name": "Calibration",
+    "category": "library",
+    "group": "Evaluation and retrieval",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Check agreement between predicted probabilities and observed outcomes."
+  },
+  {
+    "name": "Retrieval",
+    "category": "library",
+    "group": "Evaluation and retrieval",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Score ranked search or RAG results without giving repeated document IDs extra credit."
+  },
+  {
+    "name": "Backtest",
+    "category": "framework",
+    "group": "Evaluation and retrieval",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Evaluate forecasts in time order with a gap for delayed observations and disjoint test windows."
+  },
+  {
+    "name": "Swiftlet",
+    "category": "framework",
+    "group": "Web and APIs",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Dispatch a method and request path against a table of literal and parameterized routes. Return a matched template and the methods a client can use."
+  },
+  {
+    "name": "Shrike",
+    "category": "framework",
+    "group": "AI and search",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Combine lexical and semantic search results by rank, then walk the merged list in a deterministic order."
+  },
+  {
+    "name": "Bunting",
+    "category": "framework",
+    "group": "Data apps and reporting",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Publish a distribution as a standalone HTML table with interval labels, counts and meters. Reuse the same bin definitions in reports and tests."
+  },
+  {
+    "name": "Wren",
+    "category": "framework",
+    "group": "Testing and automation",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Run named checks and skips, compare floating-point measurements, and report a TAP 13 stream and a process exit status for CI."
+  },
+  {
+    "name": "Weaver",
+    "category": "framework",
+    "group": "Desktop and mobile UI",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Lay out equal-width tiles on small or large viewports, distribute leftover pixels and map pointer coordinates back to an item."
+  },
+  {
+    "name": "Dipper",
+    "category": "framework",
+    "group": "Data engineering",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Parse quoted CSV records, preserve embedded line breaks, and validate a row width before consuming a file."
+  },
+  {
+    "name": "Kestrel",
+    "category": "framework",
+    "group": "Games and graphics",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Run a bounded number of simulation ticks per rendered frame, carry fractional frame time and interpolate a moving object between updates."
+  },
+  {
+    "name": "Heron",
+    "category": "framework",
+    "group": "Robotics and networking",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Track one sensor feed\u2019s accepted messages, duplicate sequence numbers, out-of-order arrivals and missed deadlines."
+  },
+  {
+    "name": "ReleaseWindow",
+    "category": "library",
+    "group": "Publishing and commerce",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Locate a clock tick within a scheduled publication window."
+  },
+  {
+    "name": "ReviewQuorum",
+    "category": "library",
+    "group": "Publishing and commerce",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Count independent reviewers and calculate outstanding approvals."
+  },
+  {
+    "name": "Oriole",
+    "category": "framework",
+    "group": "Publishing and commerce",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Decide whether a scheduled revision can go live after independent review."
+  },
+  {
+    "name": "StockLedger",
+    "category": "library",
+    "group": "Publishing and commerce",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Reconcile on-hand inventory with individual outstanding reservations."
+  },
+  {
+    "name": "LotRound",
+    "category": "library",
+    "group": "Publishing and commerce",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Round a shortage to a supplier's whole purchase lots."
+  },
+  {
+    "name": "Avocet",
+    "category": "framework",
+    "group": "Publishing and commerce",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Plan replenishment after existing reservations and supplier lot sizes."
+  },
+  {
+    "name": "LineAmount",
+    "category": "library",
+    "group": "Publishing and commerce",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Extend paired invoice quantities and prices in integer minor units."
+  },
+  {
+    "name": "CashMatch",
+    "category": "library",
+    "group": "Publishing and commerce",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Apply posted payments and preserve customer credit separately."
+  },
+  {
+    "name": "Ibis",
+    "category": "framework",
+    "group": "Publishing and commerce",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Reconcile an invoice with split payments in integer minor units."
+  },
+  {
+    "name": "ExitPolicy",
+    "category": "library",
+    "group": "Command-line tools",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Summarize portable process exit codes without losing the first failure."
+  },
+  {
+    "name": "BatchQuota",
+    "category": "library",
+    "group": "Command-line tools",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Bound the next batch of an interrupted command."
+  },
+  {
+    "name": "Pipit",
+    "category": "framework",
+    "group": "Command-line tools",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Plan the next CLI batch from child exit codes and a failure allowance."
+  },
+  {
+    "name": "WordRows",
+    "category": "library",
+    "group": "Command-line tools",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Count greedy terminal lines from premeasured word widths."
+  },
+  {
+    "name": "ViewPortion",
+    "category": "library",
+    "group": "Command-line tools",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Clamp a terminal scroll offset to a filled viewport."
+  },
+  {
+    "name": "Nuthatch",
+    "category": "framework",
+    "group": "Command-line tools",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Wrap a message and preserve a valid scroll position after resizing a terminal."
+  },
+  {
+    "name": "ChunkSpan",
+    "category": "library",
+    "group": "Command-line tools",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Locate a fixed-width chunk including the final partial chunk."
+  },
+  {
+    "name": "ResumeIndex",
+    "category": "library",
+    "group": "Command-line tools",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Recover the first unfinished chunk from an ordered checkpoint log."
+  },
+  {
+    "name": "Turnstone",
+    "category": "framework",
+    "group": "Command-line tools",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Resume a chunked file job from acknowledged checkpoints."
+  },
+  {
+    "name": "BoxOverlap",
+    "category": "library",
+    "group": "Vision, audio and speech",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Measure intersection and union of two axis-aligned image boxes."
+  },
+  {
+    "name": "BoxClip",
+    "category": "library",
+    "group": "Vision, audio and speech",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Clip a detection rectangle to the visible image."
+  },
+  {
+    "name": "Osprey",
+    "category": "framework",
+    "group": "Vision, audio and speech",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Score a detection against a reference after clipping both to the camera frame."
+  },
+  {
+    "name": "FrameSignal",
+    "category": "library",
+    "group": "Vision, audio and speech",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Measure peak amplitude and mean-square energy of a signal frame."
+  },
+  {
+    "name": "ClipRuns",
+    "category": "library",
+    "group": "Vision, audio and speech",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Count overloaded samples and the longest continuous run."
+  },
+  {
+    "name": "Warbler",
+    "category": "framework",
+    "group": "Vision, audio and speech",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Flag sustained clipping while reporting the energy of an audio frame."
+  },
+  {
+    "name": "ActivitySpan",
+    "category": "library",
+    "group": "Vision, audio and speech",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Locate active frames in a sequence of nonnegative signal levels."
+  },
+  {
+    "name": "GapHold",
+    "category": "library",
+    "group": "Vision, audio and speech",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Count activity segments while bridging short internal silences."
+  },
+  {
+    "name": "Linnet",
+    "category": "framework",
+    "group": "Vision, audio and speech",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Summarize speech-activity intervals from a precomputed frame-level envelope."
+  },
+  {
+    "name": "GeoBounds",
+    "category": "library",
+    "group": "Geospatial and scientific computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find a projected planar extent from paired point coordinates."
+  },
+  {
+    "name": "GridCover",
+    "category": "library",
+    "group": "Geospatial and scientific computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find grid indices containing both extrema of a closed planar extent."
+  },
+  {
+    "name": "Curlew",
+    "category": "framework",
+    "group": "Geospatial and scientific computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Plan grid tiles covering every observation in a projected point survey."
+  },
+  {
+    "name": "Richness",
+    "category": "library",
+    "group": "Geospatial and scientific computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Count observed taxa and singletons from an abundance vector."
+  },
+  {
+    "name": "Dominance",
+    "category": "library",
+    "group": "Geospatial and scientific computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Compute Simpson dominance and its complement from abundance counts."
+  },
+  {
+    "name": "Egret",
+    "category": "framework",
+    "group": "Geospatial and scientific computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Summarize richness, singletons and dominance in an ecological field survey."
+  },
+  {
+    "name": "GraphDegree",
+    "category": "library",
+    "group": "Geospatial and scientific computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Count incoming and outgoing edges at a named numeric vertex."
+  },
+  {
+    "name": "EdgeAudit",
+    "category": "library",
+    "group": "Geospatial and scientific computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Audit exact repeated directed edges and self-loops."
+  },
+  {
+    "name": "Tanager",
+    "category": "framework",
+    "group": "Geospatial and scientific computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Audit a directed edge list before interpreting a vertex's degree."
+  },
+  {
+    "name": "DrawDepth",
+    "category": "library",
+    "group": "Financial data analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Measure the deepest historical peak-to-trough equity decline."
+  },
+  {
+    "name": "UnderWater",
+    "category": "library",
+    "group": "Financial data analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Measure how long an equity series stayed below its running peak."
+  },
+  {
+    "name": "Merganser",
+    "category": "framework",
+    "group": "Financial data analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Report drawdown depth and time below the running peak for a historical series."
+  },
+  {
+    "name": "WeightDrift",
+    "category": "library",
+    "group": "Financial data analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find the largest per-asset deviation between two weight vectors."
+  },
+  {
+    "name": "Turnover",
+    "category": "library",
+    "group": "Financial data analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Calculate one-way turnover for two fully allocated long-only weight vectors."
+  },
+  {
+    "name": "Pintail",
+    "category": "framework",
+    "group": "Financial data analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Compare long-only portfolio snapshots under a one-way turnover budget."
+  },
+  {
+    "name": "CashLadder",
+    "category": "library",
+    "group": "Financial data analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find closing and lowest balances along an ordered cash-flow schedule."
+  },
+  {
+    "name": "FloorBreach",
+    "category": "library",
+    "group": "Financial data analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Locate the first reserve breach and count all deficient period ends."
+  },
+  {
+    "name": "Siskin",
+    "category": "framework",
+    "group": "Financial data analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Inspect a cash-flow schedule for shortfalls that disappear by the closing date."
+  },
+  {
+    "name": "LeaseClock",
+    "category": "library",
+    "group": "Queues and messaging",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Classify a message lease against a single monotonic clock."
+  },
+  {
+    "name": "RetryDelay",
+    "category": "library",
+    "group": "Queues and messaging",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Compute saturating exponential retry delays without unbounded exponentiation."
+  },
+  {
+    "name": "Sandpiper",
+    "category": "framework",
+    "group": "Queues and messaging",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Schedule a deterministic redelivery after both lease expiry and retry backoff."
+  },
+  {
+    "name": "TokenBucket",
+    "category": "library",
+    "group": "Queues and messaging",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Refill a rate bucket up to its burst capacity."
+  },
+  {
+    "name": "WaitBudget",
+    "category": "library",
+    "group": "Queues and messaging",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Compute the wait required for a token charge within a relative deadline."
+  },
+  {
+    "name": "Petrel",
+    "category": "framework",
+    "group": "Queues and messaging",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Admit an immediate charge or report the wait a request can afford."
+  },
+  {
+    "name": "OffsetGap",
+    "category": "library",
+    "group": "Queues and messaging",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Audit an ordered offset trace against an expected starting value."
+  },
+  {
+    "name": "AckPrefix",
+    "category": "library",
+    "group": "Queues and messaging",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find the longest contiguous acknowledgement prefix in unordered deliveries."
+  },
+  {
+    "name": "Fulmar",
+    "category": "framework",
+    "group": "Queues and messaging",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Choose a contiguous commit offset from an out-of-order delivery trace."
+  },
+  {
+    "name": "QueryDepth",
+    "category": "library",
+    "group": "GraphQL, RPC and HTTP",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Validate a preorder field-depth trace from an expanded query plan."
+  },
+  {
+    "name": "FieldCost",
+    "category": "library",
+    "group": "GraphQL, RPC and HTTP",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Estimate expanded resolver work using per-field costs and visit counts."
+  },
+  {
+    "name": "Waxwing",
+    "category": "framework",
+    "group": "GraphQL, RPC and HTTP",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Check the depth and weighted resolver cost of an expanded GraphQL field plan."
+  },
+  {
+    "name": "DeadlinePath",
+    "category": "library",
+    "group": "GraphQL, RPC and HTTP",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Propagate a parent time budget across elapsed RPC stages."
+  },
+  {
+    "name": "StatusRetry",
+    "category": "library",
+    "group": "GraphQL, RPC and HTTP",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Check a conservative retry policy for selected gRPC status codes."
+  },
+  {
+    "name": "Martin",
+    "category": "framework",
+    "group": "GraphQL, RPC and HTTP",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Decide whether another RPC attempt fits the remaining end-to-end deadline."
+  },
+  {
+    "name": "ByteRange",
+    "category": "library",
+    "group": "GraphQL, RPC and HTTP",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Resolve a single inclusive HTTP byte range to an offset and length."
+  },
+  {
+    "name": "SuffixRange",
+    "category": "library",
+    "group": "GraphQL, RPC and HTTP",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Resolve an HTTP suffix-byte specification without negative offsets."
+  },
+  {
+    "name": "Kinglet",
+    "category": "framework",
+    "group": "GraphQL, RPC and HTTP",
+    "version": "0.2.0",
+    "pass": true,
+    "description": "Plan HTTP byte ranges and map checkpoint tensor slices across fixed-width shards."
+  },
+  {
+    "name": "EventOrder",
+    "category": "library",
+    "group": "Audit, identity and reliability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Locate time-order anomalies in a log stream in receipt order."
+  },
+  {
+    "name": "AuditGaps",
+    "category": "library",
+    "group": "Audit, identity and reliability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Count forward gaps and nonadvancing IDs in an audit export."
+  },
+  {
+    "name": "Barnowl",
+    "category": "framework",
+    "group": "Audit, identity and reliability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Inspect a supplied audit export for sequence gaps, replays and clock reversals."
+  },
+  {
+    "name": "ClaimClock",
+    "category": "library",
+    "group": "Audit, identity and reliability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Evaluate activation and expiration bounds on previously verified claims."
+  },
+  {
+    "name": "AssuranceLevel",
+    "category": "library",
+    "group": "Audit, identity and reliability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Check session freshness and an application-defined ordered assurance level."
+  },
+  {
+    "name": "Harrier",
+    "category": "framework",
+    "group": "Audit, identity and reliability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Apply time and assurance policy to a session after upstream identity verification."
+  },
+  {
+    "name": "SloBurn",
+    "category": "library",
+    "group": "Audit, identity and reliability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Normalize observed failures by an allowed error fraction."
+  },
+  {
+    "name": "BudgetLeft",
+    "category": "library",
+    "group": "Audit, identity and reliability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Account for whole allowed failures in an observed window."
+  },
+  {
+    "name": "Plover",
+    "category": "framework",
+    "group": "Audit, identity and reliability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Gate alerts on error-budget burn in both a short and a long window."
+  },
+  {
+    "name": "StrataMean",
+    "category": "library",
+    "group": "Probability and causal analysis",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Pool event counts and expose the crude observed rate."
+  },
+  {
+    "name": "StdWeight",
+    "category": "library",
+    "group": "Probability and causal analysis",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Directly standardize stratum-specific rates to a reference population."
+  },
+  {
+    "name": "Jacana",
+    "category": "framework",
+    "group": "Probability and causal analysis",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Compare a crude event rate with a directly standardized rate."
+  },
+  {
+    "name": "BetaUpdate",
+    "category": "library",
+    "group": "Probability and causal analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Update a Beta prior with Bernoulli counts."
+  },
+  {
+    "name": "BetaMoment",
+    "category": "library",
+    "group": "Probability and causal analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Calculate the mean and variance of a Beta distribution."
+  },
+  {
+    "name": "Redstart",
+    "category": "framework",
+    "group": "Probability and causal analysis",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Update a binary-event model and report uncertainty in its probability."
+  },
+  {
+    "name": "RealQubit",
+    "category": "library",
+    "group": "Quantum computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Apply I, X, Z or Hadamard to a normalized real-amplitude qubit."
+  },
+  {
+    "name": "ReadoutFreq",
+    "category": "library",
+    "group": "Quantum computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Compare computational-basis shot frequencies to a real qubit's probabilities."
+  },
+  {
+    "name": "Quail",
+    "category": "framework",
+    "group": "Quantum computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Simulate a short real-amplitude single-qubit circuit and compare shot counts."
+  },
+  {
+    "name": "BitParity",
+    "category": "library",
+    "group": "Quantum computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Measure even/odd parity from a two-bit measurement histogram."
+  },
+  {
+    "name": "ShotMargins",
+    "category": "library",
+    "group": "Quantum computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Extract both individual bit frequencies from joint two-bit shots."
+  },
+  {
+    "name": "Skimmer",
+    "category": "framework",
+    "group": "Quantum computing",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Compare parity and marginal balance in two-bit shot data."
+  },
+  {
+    "name": "Trapezoid",
+    "category": "library",
+    "group": "Numerics and visualization",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Integrate sampled values by the composite trapezoidal rule in input order."
+  },
+  {
+    "name": "GridGap",
+    "category": "library",
+    "group": "Numerics and visualization",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Locate the coarsest gap and count nonincreasing steps in a sample grid."
+  },
+  {
+    "name": "Magpie",
+    "category": "framework",
+    "group": "Numerics and visualization",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Integrate an increasing sample grid and flag under-sampled sections."
+  },
+  {
+    "name": "AxisRange",
+    "category": "library",
+    "group": "Numerics and visualization",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Compute a chart domain and expand a constant-valued series."
+  },
+  {
+    "name": "TickStep",
+    "category": "library",
+    "group": "Numerics and visualization",
+    "version": "0.1.1",
+    "pass": true,
+    "description": "Choose a covering linear tick lattice using steps 1, 2, 5 or 10 times a power of ten."
+  },
+  {
+    "name": "Flamingo",
+    "category": "framework",
+    "group": "Numerics and visualization",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Produce chart-ready axis limits and labeled tick spacing from raw data."
+  },
+  {
+    "name": "VersionChain",
+    "category": "library",
+    "group": "Databases and migrations",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Validate an applied migration log against a strictly increasing release manifest."
+  },
+  {
+    "name": "SchemaGuard",
+    "category": "library",
+    "group": "Databases and migrations",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Detect changed fingerprints for previously applied migrations."
+  },
+  {
+    "name": "Bittern",
+    "category": "framework",
+    "group": "Databases and migrations",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Plan the next migration only after history, fingerprints and dirty state agree."
+  },
+  {
+    "name": "KeyOrders",
+    "category": "library",
+    "group": "Databases and migrations",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Check a cursor key sequence for repeated and descending adjacent values."
+  },
+  {
+    "name": "PageCursor",
+    "category": "library",
+    "group": "Databases and migrations",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find a keyset page strictly after a cursor in sorted keys."
+  },
+  {
+    "name": "Grebe",
+    "category": "framework",
+    "group": "Databases and migrations",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Build a repeatable keyset page and return the exact next cursor."
+  },
+  {
+    "name": "KeyDuplicates",
+    "category": "library",
+    "group": "Databases and migrations",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find repeated primary-key occurrences in an offline table export."
+  },
+  {
+    "name": "ForeignMiss",
+    "category": "library",
+    "group": "Databases and migrations",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Count child rows referencing absent numeric parent keys."
+  },
+  {
+    "name": "Dunlin",
+    "category": "framework",
+    "group": "Databases and migrations",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Audit a table export for duplicate parents and orphaned child rows."
+  },
+  {
+    "name": "FreshClock",
+    "category": "library",
+    "group": "Networking and cache control",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Advance an already calculated HTTP cache age on a monotonic clock."
+  },
+  {
+    "name": "StaleWindow",
+    "category": "library",
+    "group": "Networking and cache control",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Classify a cache entry under an explicit stale-serving policy."
+  },
+  {
+    "name": "Sanderling",
+    "category": "framework",
+    "group": "Networking and cache control",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Choose a cache serving mode from stored age, local elapsed time and grace policy."
+  },
+  {
+    "name": "TransitSpan",
+    "category": "library",
+    "group": "Networking and cache control",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Summarize observed packet transit differences and arrival reorderings."
+  },
+  {
+    "name": "JitterMean",
+    "category": "library",
+    "group": "Networking and cache control",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Estimate interarrival jitter with the RFC 3550 one-sixteenth update."
+  },
+  {
+    "name": "Cormorant",
+    "category": "framework",
+    "group": "Networking and cache control",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Separate variation in packet delivery from a constant difference between clocks."
+  },
+  {
+    "name": "AllowFields",
+    "category": "library",
+    "group": "Validation and configuration",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find unrecognized fields after mapping schema keys to stable IDs."
+  },
+  {
+    "name": "RequiredSet",
+    "category": "library",
+    "group": "Validation and configuration",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find missing unique required keys in an object shape."
+  },
+  {
+    "name": "Bulbul",
+    "category": "framework",
+    "group": "Validation and configuration",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Check required and extra fields in an already parsed object."
+  },
+  {
+    "name": "OptionLayer",
+    "category": "library",
+    "group": "Validation and configuration",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Resolve a numeric setting across ordered configuration layers."
+  },
+  {
+    "name": "ValueBounds",
+    "category": "library",
+    "group": "Validation and configuration",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Check a numeric setting against inclusive bounds and explain the violation."
+  },
+  {
+    "name": "Fantail",
+    "category": "framework",
+    "group": "Validation and configuration",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Resolve a layered setting and report where an invalid override came from."
+  },
+  {
+    "name": "RecordSpan",
+    "category": "library",
+    "group": "Validation and configuration",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Locate the nonempty length-prefixed record containing a byte offset."
+  },
+  {
+    "name": "AdlerBytes",
+    "category": "library",
+    "group": "Validation and configuration",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Compute the RFC 1950 Adler-32 checksum over a sequence of bytes."
+  },
+  {
+    "name": "Swallow",
+    "category": "framework",
+    "group": "Validation and configuration",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Validate an exported payload's declared spans and checksum, then locate a byte."
+  },
+  {
+    "name": "PageBreaks",
+    "category": "library",
+    "group": "Documents, images and media",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Place unsplittable document blocks on successive pages in input order."
+  },
+  {
+    "name": "LineFit",
+    "category": "library",
+    "group": "Documents, images and media",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Compute the usable print area and whole lines per page."
+  },
+  {
+    "name": "Lapwing",
+    "category": "framework",
+    "group": "Documents, images and media",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Preflight fixed-line document pagination with indivisible paragraphs."
+  },
+  {
+    "name": "AspectFit",
+    "category": "library",
+    "group": "Documents, images and media",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Fit an image inside a box while preserving aspect ratio."
+  },
+  {
+    "name": "RasterBytes",
+    "category": "library",
+    "group": "Documents, images and media",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Estimate uncompressed raster storage with aligned scanlines."
+  },
+  {
+    "name": "Hoopoe",
+    "category": "framework",
+    "group": "Documents, images and media",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Plan a thumbnail and check the decoded pixel buffer against a byte budget."
+  },
+  {
+    "name": "TimeBase",
+    "category": "library",
+    "group": "Documents, images and media",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Convert a nonnegative frame tick to seconds using a rational time base."
+  },
+  {
+    "name": "CueOverlap",
+    "category": "library",
+    "group": "Documents, images and media",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Audit a sorted list of half-open subtitle cue intervals."
+  },
+  {
+    "name": "Spoonbill",
+    "category": "framework",
+    "group": "Documents, images and media",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Preflight caption cue timings against an explicit overlap policy."
+  },
+  {
+    "name": "EventLevels",
+    "category": "library",
+    "group": "Logging and observability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Count log records at or above an OpenTelemetry severity number."
+  },
+  {
+    "name": "SampleQuota",
+    "category": "library",
+    "group": "Logging and observability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Allocate a bounded log buffer with higher priority for important records."
+  },
+  {
+    "name": "Raven",
+    "category": "framework",
+    "group": "Logging and observability",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Budget a bounded log buffer while preserving higher-severity events first."
+  },
+  {
+    "name": "GregorianDay",
+    "category": "library",
+    "group": "Calendar, scheduling and local time",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Validate a proleptic Gregorian date and calculate its day-of-year."
+  },
+  {
+    "name": "YearOrigin",
+    "category": "library",
+    "group": "Calendar, scheduling and local time",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Count Gregorian days before January 1 of a year."
+  },
+  {
+    "name": "Robin",
+    "category": "framework",
+    "group": "Calendar, scheduling and local time",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Convert a validated civil date into an ordinal, weekday and comparable day number."
+  },
+  {
+    "name": "IntervalUnion",
+    "category": "library",
+    "group": "Calendar, scheduling and local time",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Measure union length and coverage components of sorted half-open intervals."
+  },
+  {
+    "name": "PeakSlots",
+    "category": "library",
+    "group": "Calendar, scheduling and local time",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find peak simultaneous occupancy of half-open intervals."
+  },
+  {
+    "name": "Starling",
+    "category": "framework",
+    "group": "Calendar, scheduling and local time",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Estimate resource capacity and actual occupied time from a booking schedule."
+  },
+  {
+    "name": "CivilOffset",
+    "category": "library",
+    "group": "Calendar, scheduling and local time",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Convert a local tick to a candidate UTC tick for a supplied offset."
+  },
+  {
+    "name": "ClockFold",
+    "category": "library",
+    "group": "Calendar, scheduling and local time",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Classify a local time around one supplied offset transition."
+  },
+  {
+    "name": "Blackbird",
+    "category": "framework",
+    "group": "Calendar, scheduling and local time",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Resolve a wall-clock timestamp at a known gap or fold without guessing its offset."
+  },
+  {
+    "name": "IndentSteps",
+    "category": "library",
+    "group": "Packaging and code quality",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Audit fixed-step indentation measured on nonblank source lines."
+  },
+  {
+    "name": "LineWidth",
+    "category": "library",
+    "group": "Packaging and code quality",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find overlong source lines from measured display columns."
+  },
+  {
+    "name": "Towhee",
+    "category": "framework",
+    "group": "Packaging and code quality",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Combine indentation and line-width diagnostics for a measured source file."
+  },
+  {
+    "name": "SemVerCore",
+    "category": "library",
+    "group": "Packaging and code quality",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Compare two numeric semantic-version cores lexicographically."
+  },
+  {
+    "name": "VersionBand",
+    "category": "library",
+    "group": "Packaging and code quality",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Check membership of a numeric-version core in a half-open dependency interval."
+  },
+  {
+    "name": "Bowerbird",
+    "category": "framework",
+    "group": "Packaging and code quality",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Decide whether a proposed numeric-core dependency upgrade fits a declared version range."
+  },
+  {
+    "name": "DagOrder",
+    "category": "library",
+    "group": "Packaging and code quality",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Validate indexed dependencies in an ordered build forest."
+  },
+  {
+    "name": "RunDuration",
+    "category": "library",
+    "group": "Packaging and code quality",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Find the critical-path time in a forest of dependent tasks."
+  },
+  {
+    "name": "Albatross",
+    "category": "framework",
+    "group": "Packaging and code quality",
+    "version": "0.2.0",
+    "pass": true,
+    "description": "Estimate a build\u2019s scheduling lower bound and budget each worker\u2019s memory for sharded model training."
+  },
+  {
+    "name": "SortRuns",
+    "category": "library",
+    "group": "Collections and storage",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Summarize equal-value runs in a nondecreasing integer stream."
+  },
+  {
+    "name": "MergeCounts",
+    "category": "library",
+    "group": "Collections and storage",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Count unique keys shared or exclusive to two sorted streams."
+  },
+  {
+    "name": "Chaffinch",
+    "category": "framework",
+    "group": "Collections and storage",
+    "version": "0.2.0",
+    "pass": true,
+    "description": "Merge counts and reconcile sparse gradient sums from training workers."
+  },
+  {
+    "name": "BlockSpan",
+    "category": "library",
+    "group": "Collections and storage",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Expand a byte request to whole storage blocks."
+  },
+  {
+    "name": "CoalesceIO",
+    "category": "library",
+    "group": "Collections and storage",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Count merged reads and extra gap bytes for sorted byte requests."
+  },
+  {
+    "name": "Pelican",
+    "category": "framework",
+    "group": "Collections and storage",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Compare per-request aligned I/O with coalesced unaligned reads for a sorted trace."
+  },
+  {
+    "name": "HistQuantile",
+    "category": "library",
+    "group": "Numerics and visualization",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Locate a nearest-rank quantile in noncumulative histogram counts."
+  },
+  {
+    "name": "RankBand",
+    "category": "library",
+    "group": "Numerics and visualization",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Look up the finite interval represented by a histogram bin."
+  },
+  {
+    "name": "Nightingale",
+    "category": "framework",
+    "group": "Numerics and visualization",
+    "version": "0.1.0",
+    "pass": true,
+    "description": "Bound a percentile from histogram counts without inventing a within-bin value."
+  }
+]

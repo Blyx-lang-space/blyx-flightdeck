@@ -1,0 +1,34 @@
+// Track gradient and update energies for AdaDelta with decay 0.95. Return both histories for the next batch.
+use graph_io;
+
+pub fn fd_adadelta_step(rows: i64, width: i64) {
+    println!("module {");
+    fd_line("  func.func @main(%weight: tensor<RRxWWxf32>, %grad: tensor<RRxWWxf32>, %variance: tensor<RRxWWxf32>, %update_energy: tensor<RRxWWxf32>, %lr: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
+    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v1 = stablehlo.constant dense<9.49999999999999956e-01> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v2 = stablehlo.multiply %v1, %variance : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v3 = stablehlo.constant dense<5.00000000000000028e-02> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v4 = stablehlo.multiply %v3, %grad : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v5 = stablehlo.multiply %v4, %grad : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v6 = stablehlo.add %v2, %v5 : tensor<RRxWWxf32>", rows, width);
+    // v = 0.95*variance+0.05*grad*grad
+    fd_line("    %v7 = stablehlo.constant dense<9.99999999999999955e-07> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v8 = stablehlo.add %update_energy, %v7 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v9 = stablehlo.sqrt %v8 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v10 = stablehlo.multiply %v9, %grad : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v11 = stablehlo.add %v6, %v7 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v12 = stablehlo.sqrt %v11 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v13 = stablehlo.divide %v10, %v12 : tensor<RRxWWxf32>", rows, width);
+    // delta = sqrt(update_energy+1e-6)*grad/sqrt(v+1e-6)
+    fd_line("    %v14 = stablehlo.multiply %v1, %update_energy : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v15 = stablehlo.multiply %v3, %v13 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v16 = stablehlo.multiply %v15, %v13 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v17 = stablehlo.add %v14, %v16 : tensor<RRxWWxf32>", rows, width);
+    // u = 0.95*update_energy+0.05*delta*delta
+    fd_line("    %v18 = stablehlo.multiply %lr, %v13 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v19 = stablehlo.subtract %weight, %v18 : tensor<RRxWWxf32>", rows, width);
+    // updated = weight-lr*delta
+    fd_line("    return %v19, %v6, %v17 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
+    println!("  }");
+    println!("}");
+}

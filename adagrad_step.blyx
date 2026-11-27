@@ -1,0 +1,21 @@
+// Accumulate squared gradients and normalize each parameter update by its own history.
+use graph_io;
+
+pub fn fd_adagrad_step(rows: i64, width: i64) {
+    println!("module {");
+    fd_line("  func.func @main(%weight: tensor<RRxWWxf32>, %grad: tensor<RRxWWxf32>, %accumulator: tensor<RRxWWxf32>, %lr: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
+    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v1 = stablehlo.multiply %grad, %grad : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v2 = stablehlo.add %accumulator, %v1 : tensor<RRxWWxf32>", rows, width);
+    // next_sum = accumulator+grad*grad
+    fd_line("    %v3 = stablehlo.multiply %lr, %grad : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v4 = stablehlo.sqrt %v2 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v5 = stablehlo.constant dense<1.00000000000000002e-08> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v6 = stablehlo.add %v4, %v5 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v7 = stablehlo.divide %v3, %v6 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v8 = stablehlo.subtract %weight, %v7 : tensor<RRxWWxf32>", rows, width);
+    // updated = weight-lr*grad/(sqrt(next_sum)+1e-8)
+    fd_line("    return %v8, %v2 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
+    println!("  }");
+    println!("}");
+}

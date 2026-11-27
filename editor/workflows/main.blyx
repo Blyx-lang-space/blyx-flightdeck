@@ -1,0 +1,116 @@
+use std::cli;
+use graph_io;
+use logistic_loss;
+use huber_fit;
+use pseudo_huber;
+use quantile_fit;
+use log_cosh;
+use squared_hinge;
+use poisson_fit;
+use cauchy_fit;
+use pairwise_rank;
+use listwise_fit;
+use teacher_fit;
+use brier_fit;
+use dice_fit;
+use cosine_fit;
+use momentum_step;
+use nesterov_step;
+use adagrad_step;
+use rmsprop_step;
+use adamw_step;
+use lion_step;
+use amsgrad_step;
+use adadelta_step;
+use lars_step;
+use lookahead_sync;
+use rmsnorm_backward;
+use layernorm_backward;
+use swiglu_backward;
+use geglu_backward;
+use reglu_backward;
+use rope_pairs;
+use softmax_backward;
+use logsoftmax_backward;
+use masked_attention;
+use residual_rms;
+use unit_embeddings;
+use glu_backward;
+use clip_row_grad;
+use centralize_grad;
+use adaptive_clip;
+use gradient_conflict;
+use weighted_accumulation;
+use teacher_ema;
+use int8_roundtrip;
+use affine_quantize;
+use error_feedback;
+use ternary_compress;
+use logit_ensemble;
+use guidance_mix;
+use policy_ratio;
+use preference_dpo;
+
+fn main() {
+    let args = cli_args();
+    if args_len(args) != 3 {
+        stderr_line("Usage: flightdeck WORKFLOW ROWS WIDTH (writes StableHLO on stdout)");
+        process_exit(2);
+    }
+    let name = args_at(args, 0);
+    let rows = fd_dimension(args_at(args, 1));
+    let width = fd_dimension(args_at(args, 2));
+    if rows * width > 16777216 { stderr_line("Maximum 16777216 elements per tensor."); process_exit(2); }
+    if name == "logistic-loss" { fd_logistic_loss(rows, width); return; }
+    if name == "huber-fit" { fd_huber_fit(rows, width); return; }
+    if name == "pseudo-huber" { fd_pseudo_huber(rows, width); return; }
+    if name == "quantile-fit" { fd_quantile_fit(rows, width); return; }
+    if name == "log-cosh" { fd_log_cosh(rows, width); return; }
+    if name == "squared-hinge" { fd_squared_hinge(rows, width); return; }
+    if name == "poisson-fit" { fd_poisson_fit(rows, width); return; }
+    if name == "cauchy-fit" { fd_cauchy_fit(rows, width); return; }
+    if name == "pairwise-rank" { fd_pairwise_rank(rows, width); return; }
+    if name == "listwise-fit" { fd_listwise_fit(rows, width); return; }
+    if name == "teacher-fit" { fd_teacher_fit(rows, width); return; }
+    if name == "brier-fit" { fd_brier_fit(rows, width); return; }
+    if name == "dice-fit" { fd_dice_fit(rows, width); return; }
+    if name == "cosine-fit" { fd_cosine_fit(rows, width); return; }
+    if name == "momentum-step" { fd_momentum_step(rows, width); return; }
+    if name == "nesterov-step" { fd_nesterov_step(rows, width); return; }
+    if name == "adagrad-step" { fd_adagrad_step(rows, width); return; }
+    if name == "rmsprop-step" { fd_rmsprop_step(rows, width); return; }
+    if name == "adamw-step" { fd_adamw_step(rows, width); return; }
+    if name == "lion-step" { fd_lion_step(rows, width); return; }
+    if name == "amsgrad-step" { fd_amsgrad_step(rows, width); return; }
+    if name == "adadelta-step" { fd_adadelta_step(rows, width); return; }
+    if name == "lars-step" { fd_lars_step(rows, width); return; }
+    if name == "lookahead-sync" { fd_lookahead_sync(rows, width); return; }
+    if name == "rmsnorm-backward" { fd_rmsnorm_backward(rows, width); return; }
+    if name == "layernorm-backward" { fd_layernorm_backward(rows, width); return; }
+    if name == "swiglu-backward" { fd_swiglu_backward(rows, width); return; }
+    if name == "geglu-backward" { fd_geglu_backward(rows, width); return; }
+    if name == "reglu-backward" { fd_reglu_backward(rows, width); return; }
+    if name == "rope-pairs" { fd_rope_pairs(rows, width); return; }
+    if name == "softmax-backward" { fd_softmax_backward(rows, width); return; }
+    if name == "logsoftmax-backward" { fd_logsoftmax_backward(rows, width); return; }
+    if name == "masked-attention" { fd_masked_attention(rows, width); return; }
+    if name == "residual-rms" { fd_residual_rms(rows, width); return; }
+    if name == "unit-embeddings" { fd_unit_embeddings(rows, width); return; }
+    if name == "glu-backward" { fd_glu_backward(rows, width); return; }
+    if name == "clip-row-grad" { fd_clip_row_grad(rows, width); return; }
+    if name == "centralize-grad" { fd_centralize_grad(rows, width); return; }
+    if name == "adaptive-clip" { fd_adaptive_clip(rows, width); return; }
+    if name == "gradient-conflict" { fd_gradient_conflict(rows, width); return; }
+    if name == "weighted-accumulation" { fd_weighted_accumulation(rows, width); return; }
+    if name == "teacher-ema" { fd_teacher_ema(rows, width); return; }
+    if name == "int8-roundtrip" { fd_int8_roundtrip(rows, width); return; }
+    if name == "affine-quantize" { fd_affine_quantize(rows, width); return; }
+    if name == "error-feedback" { fd_error_feedback(rows, width); return; }
+    if name == "ternary-compress" { fd_ternary_compress(rows, width); return; }
+    if name == "logit-ensemble" { fd_logit_ensemble(rows, width); return; }
+    if name == "guidance-mix" { fd_guidance_mix(rows, width); return; }
+    if name == "policy-ratio" { fd_policy_ratio(rows, width); return; }
+    if name == "preference-dpo" { fd_preference_dpo(rows, width); return; }
+    stderr_line("Unknown workflow. See catalog.json for available names.");
+    process_exit(2);
+}

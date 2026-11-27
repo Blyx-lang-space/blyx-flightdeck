@@ -1,0 +1,24 @@
+// Apply classifier-free guidance and report the RMS size of the conditional correction relative to the unconditional prediction.
+use graph_io;
+
+pub fn fd_guidance_mix(rows: i64, width: i64) {
+    println!("module {");
+    fd_line("  func.func @main(%conditional: tensor<RRxWWxf32>, %unconditional: tensor<RRxWWxf32>, %strength: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
+    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v1 = stablehlo.subtract %conditional, %unconditional : tensor<RRxWWxf32>", rows, width);
+    // delta = conditional-unconditional
+    fd_line("    %v2 = stablehlo.multiply %strength, %v1 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v3 = stablehlo.add %unconditional, %v2 : tensor<RRxWWxf32>", rows, width);
+    // guided = unconditional+strength*delta
+    fd_line("    %v4 = stablehlo.multiply %v1, %v1 : tensor<RRxWWxf32>", rows, width);
+    println!("    %v5 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>");
+    fd_line("    %v6 = stablehlo.reduce(%v4 init: %v5) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
+    fd_line("    %v7 = stablehlo.broadcast_in_dim %v6, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v8 = stablehlo.constant dense<WW.0> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v9 = stablehlo.divide %v7, %v8 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v10 = stablehlo.sqrt %v9 : tensor<RRxWWxf32>", rows, width);
+    // rms = sqrt(mean(delta*delta))
+    fd_line("    return %v3, %v10 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
+    println!("  }");
+    println!("}");
+}

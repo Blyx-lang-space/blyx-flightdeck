@@ -1,0 +1,7 @@
+*.exe
+*.vsix
+*.vmfb
+*.mlir
+__pycache__/
+verification/results.json
+verification/training.json

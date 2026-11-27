@@ -1,0 +1,30 @@
+{
+  "name": "blyx-flightdeck",
+  "displayName": "Blyx Flightdeck",
+  "description": "Browse 50 Blyx training and inference workflows, inspect tensor inputs and open the bundled Blyx source.",
+  "version": "0.1.0",
+  "publisher": "RahulChaube",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Machine Learning",
+    "Programming Languages"
+  ],
+  "icon": "icon.png",
+  "main": "./extension.cjs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rahulchaube1/blyx-flightdeck.git"
+  },
+  "homepage": "https://www.blyx-lang.space/frameworks/flightdeck",
+  "contributes": {
+    "commands": [
+      {
+        "command": "blyxFlightdeck.browse",
+        "title": "Blyx Flightdeck: Open Training Workflow"
+      }
+    ]
+  }
+}

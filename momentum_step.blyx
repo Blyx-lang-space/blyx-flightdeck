@@ -1,0 +1,18 @@
+// Advance weights and their velocity with classical momentum 0.9. Supply the learning rate as an input.
+use graph_io;
+
+pub fn fd_momentum_step(rows: i64, width: i64) {
+    println!("module {");
+    fd_line("  func.func @main(%weight: tensor<RRxWWxf32>, %grad: tensor<RRxWWxf32>, %velocity: tensor<RRxWWxf32>, %lr: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
+    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v1 = stablehlo.constant dense<9.00000000000000022e-01> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v2 = stablehlo.multiply %v1, %velocity : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v3 = stablehlo.add %v2, %grad : tensor<RRxWWxf32>", rows, width);
+    // next_velocity = 0.9*velocity+grad
+    fd_line("    %v4 = stablehlo.multiply %lr, %v3 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v5 = stablehlo.subtract %weight, %v4 : tensor<RRxWWxf32>", rows, width);
+    // updated = weight-lr*next_velocity
+    fd_line("    return %v5, %v3 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
+    println!("  }");
+    println!("}");
+}

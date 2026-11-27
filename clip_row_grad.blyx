@@ -1,0 +1,25 @@
+// Clip each gradient row to a supplied positive L2 bound. Repeat the same bound across features in a row.
+use graph_io;
+
+pub fn fd_clip_row_grad(rows: i64, width: i64) {
+    println!("module {");
+    fd_line("  func.func @main(%grad: tensor<RRxWWxf32>, %bound: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
+    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v1 = stablehlo.multiply %grad, %grad : tensor<RRxWWxf32>", rows, width);
+    println!("    %v2 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>");
+    fd_line("    %v3 = stablehlo.reduce(%v1 init: %v2) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
+    fd_line("    %v4 = stablehlo.broadcast_in_dim %v3, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v5 = stablehlo.sqrt %v4 : tensor<RRxWWxf32>", rows, width);
+    // norm = sqrt(rsum(grad*grad))
+    fd_line("    %v6 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v7 = stablehlo.constant dense<9.99999999999999945e-21> : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v8 = stablehlo.maximum %v5, %v7 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v9 = stablehlo.divide %bound, %v8 : tensor<RRxWWxf32>", rows, width);
+    fd_line("    %v10 = stablehlo.minimum %v6, %v9 : tensor<RRxWWxf32>", rows, width);
+    // ratio = minimum(1,bound/maximum(norm,1e-20))
+    fd_line("    %v11 = stablehlo.multiply %grad, %v10 : tensor<RRxWWxf32>", rows, width);
+    // clipped = grad*ratio
+    fd_line("    return %v11, %v5 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
+    println!("  }");
+    println!("}");
+}

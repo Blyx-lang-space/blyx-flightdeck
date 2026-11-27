@@ -1,0 +1,31 @@
+name: Test the Blyx exporter
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - {os: ubuntu-latest, target: x86_64-unknown-linux-gnu, sha: bcbd5fe88a9f8bee4151f00e451e2a5e1047ea9f22b37337861bf0cf1774c482}
+          - {os: macos-14, target: aarch64-apple-darwin, sha: 6ff485ed07ef053b6466909fd5db089bfcafdaab8acb5dec3e7ae9a9b9f56f3c}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify compiler archive and build Flightdeck
+        env:
+          TARGET: ${{ matrix.target }}
+          DIGEST: ${{ matrix.sha }}
+        run: |
+          set -eu
+          curl -fsSL --retry 3 "https://github.com/Rahulchaube1/blyxxxx/releases/download/v0.2.2/blyx-v0.2.2-$TARGET.tar.gz" -o "$RUNNER_TEMP/cli.tar.gz"
+          echo "$DIGEST  $RUNNER_TEMP/cli.tar.gz" | shasum -a 256 -c -
+          mkdir "$RUNNER_TEMP/compiler"
+          tar -xf "$RUNNER_TEMP/cli.tar.gz" -C "$RUNNER_TEMP/compiler"
+          compiler=$(find "$RUNNER_TEMP/compiler" -type f -name blyxc | head -1)
+          "$compiler" build main.blyx -o flightdeck
+          python3 verification/smoke.py ./flightdeck
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flightdeck-${{ matrix.target }}
+          path: flightdeck
