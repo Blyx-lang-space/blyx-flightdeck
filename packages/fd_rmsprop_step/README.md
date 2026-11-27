@@ -1,5 +1,7 @@
 # rmsprop-step
 
+![Great hornbill](assets/logo.png)
+
 Smooth squared gradients with decay 0.99 and update parameters with a scale-adjusted step.
 
 Inputs in order: weight, grad, variance, lr. Outputs in order: updated, next_var.

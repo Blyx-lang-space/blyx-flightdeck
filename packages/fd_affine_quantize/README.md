@@ -1,5 +1,7 @@
 # affine-quantize
 
+![Cream-colored courser](assets/logo.png)
+
 Simulate 8-bit asymmetric activation quantization with zero included in the range and integer zero point. Outputs use FP32 storage.
 
 Inputs in order: x. Outputs in order: code, decoded, zero, scale.

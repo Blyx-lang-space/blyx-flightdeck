@@ -1,5 +1,7 @@
 # pseudo-huber
 
+![Plum-headed parakeet](assets/logo.png)
+
 Use a smooth robust regression objective and its bounded influence function with scale one.
 
 Inputs in order: x, target. Outputs in order: loss, grad.

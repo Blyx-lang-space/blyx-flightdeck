@@ -1,5 +1,7 @@
 # adagrad-step
 
+![Eurasian sparrowhawk](assets/logo.png)
+
 Accumulate squared gradients and normalize each parameter update by its own history.
 
 Inputs in order: weight, grad, accumulator, lr. Outputs in order: updated, next_sum.

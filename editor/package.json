@@ -2,7 +2,7 @@
   "name": "blyx-flightdeck",
   "displayName": "Blyx Flightdeck",
   "description": "Browse 50 Blyx training and inference workflows, inspect tensor inputs and open the bundled Blyx source.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "RahulChaube",
   "license": "MIT",
   "engines": {

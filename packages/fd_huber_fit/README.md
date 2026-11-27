@@ -1,5 +1,7 @@
 # huber-fit
 
+![Andean condor](assets/logo.png)
+
 Fit continuous targets with unit-transition Huber loss. Clip the residual influence of large errors.
 
 Inputs in order: x, target. Outputs in order: loss, grad.

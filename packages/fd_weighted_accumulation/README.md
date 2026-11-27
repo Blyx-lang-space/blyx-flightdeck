@@ -1,5 +1,7 @@
 # weighted-accumulation
 
+![American bittern](assets/logo.png)
+
 Merge two per-example mean gradients using their counts, then emit the merged mean and new count. Nonnegative counts are row constants.
 
 Inputs in order: first, second, count1, count2. Outputs in order: merged, count.

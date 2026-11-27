@@ -1,5 +1,7 @@
 # squared-hinge
 
+![Northern goshawk](assets/logo.png)
+
 Train a margin classifier with labels minus one or plus one and a squared margin deficit.
 
 Inputs in order: x, label. Outputs in order: loss, grad.

@@ -1,5 +1,7 @@
 # glu-backward
 
+![Indian pitta](assets/logo.png)
+
 Apply a sigmoid gate and return both activation and gate gradients for a gated linear unit.
 
 Inputs in order: x, gate, upstream. Outputs in order: y, dx, dg.

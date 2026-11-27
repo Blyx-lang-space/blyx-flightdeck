@@ -1,5 +1,7 @@
 # logsoftmax-backward
 
+![Spangled drongo](assets/logo.png)
+
 Compute stable log probabilities and propagate an upstream derivative through row log-softmax.
 
 Inputs in order: x, upstream. Outputs in order: logp, dx.

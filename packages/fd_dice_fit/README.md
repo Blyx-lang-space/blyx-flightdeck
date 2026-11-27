@@ -1,5 +1,7 @@
 # dice-fit
 
+![Eurasian curlew](assets/logo.png)
+
 Compute smoothed soft Dice loss over a row and its probability-space gradient. Use targets and predictions in [0,1].
 
 Inputs in order: prediction, target. Outputs in order: loss, grad.

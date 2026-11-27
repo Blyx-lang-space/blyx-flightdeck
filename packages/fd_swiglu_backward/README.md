@@ -1,5 +1,7 @@
 # swiglu-backward
 
+![Seven-colored tanager](assets/logo.png)
+
 Run a SwiGLU gate and return gradients to both halves of a transformer feed-forward projection.
 
 Inputs in order: x, gate, upstream. Outputs in order: y, dx, dg.

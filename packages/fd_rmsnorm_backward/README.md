@@ -1,5 +1,7 @@
 # rmsnorm-backward
 
+![Albert's lyrebird](assets/logo.png)
+
 Apply row RMS normalization with per-feature gain and return the input gradient and per-row gain contribution.
 
 Inputs in order: x, gain, upstream. Outputs in order: y, dx, dg.

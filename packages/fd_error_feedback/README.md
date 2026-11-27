@@ -1,5 +1,7 @@
 # error-feedback
 
+![Long-tailed skua](assets/logo.png)
+
 Compress a gradient to one sign and one row scale and carry the untransmitted residual to the next step.
 
 Inputs in order: grad, residual. Outputs in order: sent, carry, scale.

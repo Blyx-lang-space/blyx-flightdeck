@@ -1,5 +1,7 @@
 # lookahead-sync
 
+![Pheasant-tailed jacana](assets/logo.png)
+
 Synchronize fast and slow weights at a caller-selected Lookahead boundary and measure the correction.
 
 Inputs in order: fast, slow, alpha. Outputs in order: next_slow, correction.

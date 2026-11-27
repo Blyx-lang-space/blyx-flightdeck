@@ -1,5 +1,7 @@
 # cosine-fit
 
+![Hooded grebe](assets/logo.png)
+
 Train an embedding direction against a target row. A squared-norm epsilon stabilizes empty signal.
 
 Inputs in order: x, target. Outputs in order: loss, grad.

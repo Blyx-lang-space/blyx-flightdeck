@@ -1,5 +1,7 @@
 # logistic-loss
 
+![Blue-and-yellow macaw](assets/logo.png)
+
 Compute stable binary cross entropy from logits and its derivative. Supply binary or soft targets in [0,1].
 
 Inputs in order: x, target. Outputs in order: loss, grad.

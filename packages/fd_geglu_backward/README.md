@@ -1,5 +1,7 @@
 # geglu-backward
 
+![Red-whiskered bulbul](assets/logo.png)
+
 Use a tanh-approximate GELU gate and propagate both value and gate derivatives.
 
 Inputs in order: x, gate, upstream. Outputs in order: y, dx, dg.

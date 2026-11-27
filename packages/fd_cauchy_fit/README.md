@@ -1,5 +1,7 @@
 # cauchy-fit
 
+![Cape petrel](assets/logo.png)
+
 Downweight large regression residuals using a unit-scale Cauchy objective.
 
 Inputs in order: x, target. Outputs in order: loss, grad.

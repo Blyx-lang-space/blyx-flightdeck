@@ -1,5 +1,7 @@
 # policy-ratio
 
+![Wire-tailed manakin](assets/logo.png)
+
 Compute the clipped PPO surrogate and clipping fraction using sampled-token log probabilities. Supply a fixed positive clip radius in each row.
 
 Inputs in order: new_logp, old_logp, advantage, radius. Outputs in order: loss, fraction.

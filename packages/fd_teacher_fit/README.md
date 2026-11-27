@@ -1,5 +1,7 @@
 # teacher-fit
 
+![Cuban trogon](assets/logo.png)
+
 Distil a teacher into student logits with temperature two and the temperature-squared loss convention.
 
 Inputs in order: student, teacher. Outputs in order: loss, grad.

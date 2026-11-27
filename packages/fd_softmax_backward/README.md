@@ -1,5 +1,7 @@
 # softmax-backward
 
+![Northern carmine bee-eater](assets/logo.png)
+
 Normalize attention scores along each row and compute the softmax vector-Jacobian product.
 
 Inputs in order: x, upstream. Outputs in order: p, dx.

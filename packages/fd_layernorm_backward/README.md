@@ -1,5 +1,7 @@
 # layernorm-backward
 
+![White-winged crossbill](assets/logo.png)
+
 Normalize each embedding row, add affine gain and bias, and propagate an upstream derivative. Sum gain contributions across rows externally.
 
 Inputs in order: x, gain, bias, upstream. Outputs in order: y, dx, dg.

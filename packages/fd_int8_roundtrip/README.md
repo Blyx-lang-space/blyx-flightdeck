@@ -1,5 +1,7 @@
 # int8-roundtrip
 
+![Red-throated caracara](assets/logo.png)
+
 Simulate symmetric per-row INT8 weight quantization with nearest-even rounding. Return FP32 codes, reconstruction and scale for error analysis.
 
 Inputs in order: x. Outputs in order: code, decoded, scale.

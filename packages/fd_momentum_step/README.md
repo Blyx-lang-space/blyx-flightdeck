@@ -1,5 +1,7 @@
 # momentum-step
 
+![Major Mitchell's cockatoo](assets/logo.png)
+
 Advance weights and their velocity with classical momentum 0.9. Supply the learning rate as an input.
 
 Inputs in order: weight, grad, velocity, lr. Outputs in order: updated, next_velocity.

@@ -4,6 +4,7 @@ exports.activate = context => {
     context.subscriptions.push(vscode.commands.registerCommand('blyxFlightdeck.browse', async () => {
         const choices = catalog.map(tool => ({
             label: tool.slug, description: tool.group,
+            iconPath: vscode.Uri.joinPath(context.extensionUri, 'birds', tool.slug + '.png'),
             detail: tool.description + ' Inputs: ' + tool.inputs.join(', ') + '. Outputs: ' + tool.outputs.join(', '),
         }));
         const choice = await vscode.window.showQuickPick(choices, {

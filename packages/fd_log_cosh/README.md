@@ -1,5 +1,7 @@
 # log-cosh
 
+![Elegant crested tinamou](assets/logo.png)
+
 Measure robust regression error in log space and compute its bounded tanh derivative.
 
 Inputs in order: x, target. Outputs in order: loss, grad.

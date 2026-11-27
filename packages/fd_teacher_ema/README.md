@@ -1,5 +1,7 @@
 # teacher-ema
 
+![Whale-headed stork chick](assets/logo.png)
+
 Advance an exponential-moving-average teacher and track the mean squared gap from the current student. Decay lies in [0,1].
 
 Inputs in order: teacher, student, decay. Outputs in order: updated, gap.

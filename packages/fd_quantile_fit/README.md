@@ -1,5 +1,7 @@
 # quantile-fit
 
+![Pallid harrier](assets/logo.png)
+
 Train conditional quantiles with pinball loss. Supply a quantile between zero and one. Use zero subgradient at a tie.
 
 Inputs in order: x, target, tau. Outputs in order: loss, grad.

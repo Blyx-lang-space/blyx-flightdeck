@@ -1,5 +1,7 @@
 # logit-ensemble
 
+![Whiskered auklet](assets/logo.png)
+
 Ensemble two model distributions by a probability-space mixture. Supply a row-constant mixing weight in [0,1].
 
 Inputs in order: first, second, alpha. Outputs in order: mixture, entropy.

@@ -1,5 +1,7 @@
 # listwise-fit
 
+![Amazonian motmot](assets/logo.png)
+
 Train a row of logits against a normalized nonnegative target distribution. Return row cross entropy and its logit gradient.
 
 Inputs in order: x, target. Outputs in order: loss, grad.

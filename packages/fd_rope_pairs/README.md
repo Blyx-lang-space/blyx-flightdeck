@@ -1,5 +1,7 @@
 # rope-pairs
 
+![Green wood hoopoe](assets/logo.png)
+
 Rotate even and odd feature pairs with supplied sine and cosine tables and backpropagate to the input pair.
 
 Inputs in order: even, odd, cosine, sine, grad_even, grad_odd. Outputs in order: out_even, out_odd, dx_even, dx_odd.

@@ -1,5 +1,7 @@
 # gradient-conflict
 
+![Western osprey](assets/logo.png)
+
 Project one task gradient away from a conflicting task gradient. Output the projected gradient and original row dot product.
 
 Inputs in order: first, second. Outputs in order: projected, dot.

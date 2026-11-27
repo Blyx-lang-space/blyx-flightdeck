@@ -1,5 +1,7 @@
 # centralize-grad
 
+![Spoon-billed sandpiper](assets/logo.png)
+
 Subtract each filter row’s mean gradient and measure its remaining RMS magnitude.
 
 Inputs in order: grad. Outputs in order: centered, rms.

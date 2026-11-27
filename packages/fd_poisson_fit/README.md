@@ -1,5 +1,7 @@
 # poisson-fit
 
+![New Zealand kaka](assets/logo.png)
+
 Fit nonnegative counts using a log-rate prediction. Returns Poisson NLL without the target-only factorial term and the log-rate gradient.
 
 Inputs in order: x, target. Outputs in order: loss, grad.

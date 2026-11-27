@@ -1,5 +1,7 @@
 # adadelta-step
 
+![African quailfinch](assets/logo.png)
+
 Track gradient and update energies for AdaDelta with decay 0.95. Return both histories for the next batch.
 
 Inputs in order: weight, grad, variance, update_energy, lr. Outputs in order: updated, v, u.

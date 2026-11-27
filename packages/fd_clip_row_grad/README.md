@@ -1,5 +1,7 @@
 # clip-row-grad
 
+![Hooded merganser drake](assets/logo.png)
+
 Clip each gradient row to a supplied positive L2 bound. Repeat the same bound across features in a row.
 
 Inputs in order: grad, bound. Outputs in order: clipped, norm.

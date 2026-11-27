@@ -1,5 +1,7 @@
 # reglu-backward
 
+![Bali myna](assets/logo.png)
+
 Route feed-forward activations through a ReLU gate. At a zero gate choose the zero subgradient.
 
 Inputs in order: x, gate, upstream. Outputs in order: y, dx, dg.

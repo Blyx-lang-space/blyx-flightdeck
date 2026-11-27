@@ -1,5 +1,7 @@
 # ternary-compress
 
+![Dunlin in summer plumage](assets/logo.png)
+
 Threshold small gradient coordinates and reconstruct retained signs with their mean absolute magnitude. Supply a nonnegative per-row threshold.
 
 Inputs in order: grad, threshold. Outputs in order: code, decoded, scale.

@@ -1,5 +1,7 @@
 # pairwise-rank
 
+![Golden-headed quetzal](assets/logo.png)
+
 Train a pairwise ranker on preferred and rejected scores and return both gradients.
 
 Inputs in order: winner, loser. Outputs in order: loss, preferred_grad, rejected_grad.

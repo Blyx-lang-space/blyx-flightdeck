@@ -1,5 +1,7 @@
 # adamw-step
 
+![Bohemian waxwing](assets/logo.png)
+
 Apply AdamW with decoupled decay, beta1=0.9 and beta2=0.999. Pass bias denominators 1-beta^step and nonnegative second moments.
 
 Inputs in order: weight, grad, moment, variance, lr, decay, correction1, correction2. Outputs in order: updated, m, v.

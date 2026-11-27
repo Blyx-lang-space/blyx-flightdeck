@@ -1,5 +1,7 @@
 # masked-attention
 
+![Dwarf cassowary](assets/logo.png)
+
 Normalize only unmasked attention scores and propagate through allowed positions. Fully masked rows return zeros. Use a binary mask.
 
 Inputs in order: x, mask, upstream. Outputs in order: p, dx.

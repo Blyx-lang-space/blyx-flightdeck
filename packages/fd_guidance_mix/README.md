@@ -1,5 +1,7 @@
 # guidance-mix
 
+![Common snipe](assets/logo.png)
+
 Apply classifier-free guidance and report the RMS size of the conditional correction relative to the unconditional prediction.
 
 Inputs in order: conditional, unconditional, strength. Outputs in order: guided, rms.
