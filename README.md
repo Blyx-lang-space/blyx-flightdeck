@@ -6,7 +6,7 @@ Flightdeck contains 50 composable FP32 tensor workflows written in Blyx. Export 
 
 ## Run a workflow
 
-Download the Windows x64 exporter from [releases](https://github.com/Rahulchaube1/blyx-flightdeck/releases/latest), or build it from this directory with `blyxc build main.blyx -o flightdeck` using Blyx 0.2.2, Rust and a linker. Install IREE with `python -m pip install iree-base-compiler==3.14.0 iree-base-runtime==3.14.0`. Ensure the resulting commands are on PATH. Use a Vulkan-capable driver for GPU execution.
+Download the Windows x64, Linux x64 or macOS (Apple silicon) exporter from [releases](https://github.com/Rahulchaube1/blyx-flightdeck/releases/latest), or build it from this directory with `blyxc build main.blyx -o flightdeck` using Blyx 0.2.2, Rust and a linker. Install IREE with `python -m pip install iree-base-compiler==3.14.0 iree-base-runtime==3.14.0`. Ensure the resulting commands are on PATH. Use a Vulkan-capable driver for GPU execution.
 
 ```sh
 flightdeck logistic-loss 1 4 > loss.mlir
@@ -14,9 +14,20 @@ iree-compile loss.mlir --iree-hal-target-backends=vulkan-spirv -o loss.vmfb
 iree-run-module --device=vulkan --module=loss.vmfb --function=main --input="1x4xf32=0 0 0 0" --input="1x4xf32=0 1 0 1"
 ```
 
-Use `./flightdeck` on Unix or `.\flightdeck.exe` in PowerShell for a local executable. The redirection above assumes a UTF-8 shell (PowerShell 7.4+ or cmd on Windows). For CPU use `--iree-hal-target-backends=llvm-cpu` and `--device=local-task`. With zero logits the first output is 0.693147 at each coordinate. The second is [0.5, -0.5, 0.5, -0.5].
+On Windows rename the downloaded executable to `flightdeck.exe`. The Linux and macOS archives contain an executable named `flightdeck`. Use `./flightdeck` on Unix or `.\flightdeck.exe` in PowerShell for a local executable. The redirection above assumes a UTF-8 shell (PowerShell 7.4+ or cmd on Windows). For CPU use `--iree-hal-target-backends=llvm-cpu` and `--device=local-task`. With zero logits the first output is 0.693147 at each coordinate. The second is [0.5, -0.5, 0.5, -0.5].
 
 Every argument and output has shape [rows, width]. Reductions apply to the width axis and repeat their result across the row. Supply scalar hyperparameters as filled tensors. Width and row count must be positive, each at most 1,048,576, with at most 16,777,216 elements in a tensor. Finite inputs and valid task-specific ranges are the caller’s responsibility. Large exponents or accumulated squared norms can overflow FP32. Quantization workflows simulate rounding and reconstruction in FP32 storage.
+
+## Install one workflow
+
+Nest can install an individual module and its reviewed example. From a clean directory, run the following commands to export the example graph.
+
+```sh
+nest demo fd_masked_attention@0.1.0
+blyxc native-run fd_masked_attention-demo/main.blyx
+```
+
+Use `nest add fd_masked_attention@0.1.0` in an existing Blyx project to import the module. The editor bundles all 50 sources and adds **Blyx Flightdeck: Open Training Workflow** to the Command Palette. [Nest package](https://nest.blyx-lang.space/packages/fd_masked_attention.html) · [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=RahulChaube.blyx-flightdeck) · [Open VSX](https://open-vsx.org/extension/RahulChaube/blyx-flightdeck)
 
 ## Validation
 
