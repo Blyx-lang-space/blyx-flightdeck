@@ -4,6 +4,9 @@
 
 Flightdeck contains 50 composable FP32 tensor workflows written in Blyx. Export a graph for a specific batch and feature width, compile it with IREE, and invoke it on a CPU or Vulkan GPU. Each kernel exposes its state explicitly so you can reuse it in a larger training graph. The supported operations and parameters are listed below.
 
+<!-- blyx-repository-traffic -->
+[![GitHub views, clones, stars and forks for blyx-flightdeck](https://raw.githubusercontent.com/Rahulchaube1/blyxxxx/refs/heads/codex/github-traffic/cards/blyx-flightdeck.svg)](https://github.com/Rahulchaube1/blyxxxx/blob/codex/github-traffic/README.md#blyx-flightdeck)
+
 ## Run a workflow
 
 Download the Windows x64, Linux x64 or macOS (Apple silicon) exporter from [releases](https://github.com/Rahulchaube1/blyx-flightdeck/releases/latest), or build it from this directory with `blyxc build main.blyx -o flightdeck` using Blyx 0.2.2, Rust and a linker. Install IREE with `python -m pip install iree-base-compiler==3.14.0 iree-base-runtime==3.14.0`. Ensure the resulting commands are on PATH. Use a Vulkan-capable driver for GPU execution.
