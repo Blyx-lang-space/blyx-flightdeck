@@ -1,24 +1,39 @@
 // Apply classifier-free guidance and report the RMS size of the conditional correction relative to the unconditional prediction.
 use graph_io;
+use std::cli;
 
-pub fn fd_guidance_mix(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%conditional: tensor<RRxWWxf32>, %unconditional: tensor<RRxWWxf32>, %strength: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v1 = stablehlo.subtract %conditional, %unconditional : tensor<RRxWWxf32>", rows, width);
+fn fd_guidance_mix_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%conditional: tensor<RRxWWxf32>, %unconditional: tensor<RRxWWxf32>, %strength: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v1 = stablehlo.subtract %conditional, %unconditional : tensor<RRxWWxf32>", rows, width), capture);
     // delta = conditional-unconditional
-    fd_line("    %v2 = stablehlo.multiply %strength, %v1 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v3 = stablehlo.add %unconditional, %v2 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v2 = stablehlo.multiply %strength, %v1 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.add %unconditional, %v2 : tensor<RRxWWxf32>", rows, width), capture);
     // guided = unconditional+strength*delta
-    fd_line("    %v4 = stablehlo.multiply %v1, %v1 : tensor<RRxWWxf32>", rows, width);
-    println!("    %v5 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>");
-    fd_line("    %v6 = stablehlo.reduce(%v4 init: %v5) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v7 = stablehlo.broadcast_in_dim %v6, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v8 = stablehlo.constant dense<WW.0> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v9 = stablehlo.divide %v7, %v8 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v10 = stablehlo.sqrt %v9 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.multiply %v1, %v1 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "    %v5 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v6 = stablehlo.reduce(%v4 init: %v5) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.broadcast_in_dim %v6, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v8 = stablehlo.constant dense<WW.0> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v9 = stablehlo.divide %v7, %v8 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v10 = stablehlo.sqrt %v9 : tensor<RRxWWxf32>", rows, width), capture);
     // rms = sqrt(mean(delta*delta))
-    fd_line("    return %v3, %v10 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v3, %v10 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_guidance_mix(rows: i64, width: i64) {
+    fd_guidance_mix_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_guidance_mix_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_guidance_mix_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

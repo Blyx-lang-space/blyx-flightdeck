@@ -1,26 +1,41 @@
 // Train conditional quantiles with pinball loss. Supply a quantile between zero and one. Use zero subgradient at a tie.
 use graph_io;
+use std::cli;
 
-pub fn fd_quantile_fit(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%x: tensor<RRxWWxf32>, %target: tensor<RRxWWxf32>, %tau: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v1 = stablehlo.subtract %target, %x : tensor<RRxWWxf32>", rows, width);
+fn fd_quantile_fit_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%x: tensor<RRxWWxf32>, %target: tensor<RRxWWxf32>, %tau: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v1 = stablehlo.subtract %target, %x : tensor<RRxWWxf32>", rows, width), capture);
     // r = target-x
-    fd_line("    %v2 = stablehlo.multiply %tau, %v1 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v3 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v4 = stablehlo.subtract %tau, %v3 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v5 = stablehlo.multiply %v4, %v1 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v6 = stablehlo.maximum %v2, %v5 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v2 = stablehlo.multiply %tau, %v1 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.subtract %tau, %v3 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v5 = stablehlo.multiply %v4, %v1 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v6 = stablehlo.maximum %v2, %v5 : tensor<RRxWWxf32>", rows, width), capture);
     // loss = maximum(tau*r,(tau-1)*r)
-    fd_line("    %v7 = stablehlo.compare GT, %v1, %v0, FLOAT : (tensor<RRxWWxf32>, tensor<RRxWWxf32>) -> tensor<RRxWWxi1>", rows, width);
-    fd_line("    %v8 = stablehlo.negate %tau : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v9 = stablehlo.compare LT, %v1, %v0, FLOAT : (tensor<RRxWWxf32>, tensor<RRxWWxf32>) -> tensor<RRxWWxi1>", rows, width);
-    fd_line("    %v10 = stablehlo.subtract %v3, %tau : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v11 = stablehlo.select %v9, %v10, %v0 : tensor<RRxWWxi1>, tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v12 = stablehlo.select %v7, %v8, %v11 : tensor<RRxWWxi1>, tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.compare GT, %v1, %v0, FLOAT : (tensor<RRxWWxf32>, tensor<RRxWWxf32>) -> tensor<RRxWWxi1>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v8 = stablehlo.negate %tau : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v9 = stablehlo.compare LT, %v1, %v0, FLOAT : (tensor<RRxWWxf32>, tensor<RRxWWxf32>) -> tensor<RRxWWxi1>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v10 = stablehlo.subtract %v3, %tau : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v11 = stablehlo.select %v9, %v10, %v0 : tensor<RRxWWxi1>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v12 = stablehlo.select %v7, %v8, %v11 : tensor<RRxWWxi1>, tensor<RRxWWxf32>", rows, width), capture);
     // grad = choose(r>0,-tau,choose(r<0,1-tau,0))
-    fd_line("    return %v6, %v12 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v6, %v12 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_quantile_fit(rows: i64, width: i64) {
+    fd_quantile_fit_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_quantile_fit_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_quantile_fit_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

@@ -1,18 +1,33 @@
 // Fit nonnegative counts using a log-rate prediction. Returns Poisson NLL without the target-only factorial term and the log-rate gradient.
 use graph_io;
+use std::cli;
 
-pub fn fd_poisson_fit(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%x: tensor<RRxWWxf32>, %target: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v1 = stablehlo.exponential %x : tensor<RRxWWxf32>", rows, width);
+fn fd_poisson_fit_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%x: tensor<RRxWWxf32>, %target: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v1 = stablehlo.exponential %x : tensor<RRxWWxf32>", rows, width), capture);
     // rate = exp(x)
-    fd_line("    %v2 = stablehlo.multiply %target, %x : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v3 = stablehlo.subtract %v1, %v2 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v2 = stablehlo.multiply %target, %x : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.subtract %v1, %v2 : tensor<RRxWWxf32>", rows, width), capture);
     // loss = rate-target*x
-    fd_line("    %v4 = stablehlo.subtract %v1, %target : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.subtract %v1, %target : tensor<RRxWWxf32>", rows, width), capture);
     // grad = rate-target
-    fd_line("    return %v3, %v4 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v3, %v4 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_poisson_fit(rows: i64, width: i64) {
+    fd_poisson_fit_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_poisson_fit_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_poisson_fit_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

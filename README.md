@@ -119,3 +119,16 @@ All 50 workflows ran at shapes 1×1, 2×7 and 3×64 with two deterministic input
 ## Maintainer
 
 Rahul Chaube · [GitHub](https://github.com/Rahulchaube1) · [LinkedIn](https://www.linkedin.com/in/rahulchaube1) · [Blyx](https://www.blyx-lang.space) · [GitHub Sponsors](https://github.com/sponsors/Rahulchaube1) · [Buy Me a Coffee](https://buymeacoffee.com/rahulchaube)
+
+<!-- flightdeck-installed-graph-checks -->
+## Verify an installed graph
+
+The 50 Flightdeck packages each include a native Blyx verification command. After extracting, for example, the AdamW step archive from Nest, run the following in its top-level directory.
+
+```sh
+blyxc native-run vendor/fd_adamw_step/verify_install.blyx
+```
+
+The command checks the declared tensor signature, emitted operation, return values and dimension boundaries. Exit status 0 means every assertion passed. On failure it writes the numbered case and its description to standard error and exits with status 1. Each package README gives its own import path.
+
+A program can also call `fd_adamw_step_graph(rows, width)` to receive the entire StableHLO module as a string, including its final newline. Every graph package exports its corresponding `_graph` function. The existing `fd_adamw_step(rows, width)` API streams the same valid module to standard output.

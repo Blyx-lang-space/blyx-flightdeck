@@ -1,0 +1,14 @@
+use std::cli;
+use std::text;
+use verification;
+
+fn main() {
+    let failed = fd_swiglu_backward_verify_install();
+    if failed != 0 {
+        stderr_line("fd_swiglu_backward: installation check failed");
+        stderr_line(int_text(failed));
+        stderr_line(fd_swiglu_backward_check_name(failed));
+        process_exit(1);
+    }
+    println!("fd_swiglu_backward: installation checks passed");
+}

@@ -1,27 +1,42 @@
 // Project one task gradient away from a conflicting task gradient. Output the projected gradient and original row dot product.
 use graph_io;
+use std::cli;
 
-pub fn fd_gradient_conflict(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%first: tensor<RRxWWxf32>, %second: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v1 = stablehlo.multiply %first, %second : tensor<RRxWWxf32>", rows, width);
-    println!("    %v2 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>");
-    fd_line("    %v3 = stablehlo.reduce(%v1 init: %v2) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v4 = stablehlo.broadcast_in_dim %v3, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
+fn fd_gradient_conflict_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%first: tensor<RRxWWxf32>, %second: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v1 = stablehlo.multiply %first, %second : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "    %v2 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.reduce(%v1 init: %v2) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.broadcast_in_dim %v3, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
     // dot = rsum(first*second)
-    fd_line("    %v5 = stablehlo.multiply %second, %second : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v6 = stablehlo.reduce(%v5 init: %v2) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v7 = stablehlo.broadcast_in_dim %v6, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v5 = stablehlo.multiply %second, %second : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v6 = stablehlo.reduce(%v5 init: %v2) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.broadcast_in_dim %v6, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
     // sq = rsum(second*second)
-    fd_line("    %v8 = stablehlo.minimum %v4, %v0 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v9 = stablehlo.multiply %v8, %second : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v10 = stablehlo.constant dense<9.99999999999999945e-21> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v11 = stablehlo.maximum %v7, %v10 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v12 = stablehlo.divide %v9, %v11 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v13 = stablehlo.subtract %first, %v12 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v8 = stablehlo.minimum %v4, %v0 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v9 = stablehlo.multiply %v8, %second : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v10 = stablehlo.constant dense<9.99999999999999945e-21> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v11 = stablehlo.maximum %v7, %v10 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v12 = stablehlo.divide %v9, %v11 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v13 = stablehlo.subtract %first, %v12 : tensor<RRxWWxf32>", rows, width), capture);
     // projected = first-minimum(dot,0)*second/maximum(sq,1e-20)
-    fd_line("    return %v13, %v4 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v13, %v4 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_gradient_conflict(rows: i64, width: i64) {
+    fd_gradient_conflict_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_gradient_conflict_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_gradient_conflict_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

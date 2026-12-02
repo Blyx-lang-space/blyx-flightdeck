@@ -1,30 +1,45 @@
 // Train a row of logits against a normalized nonnegative target distribution. Return row cross entropy and its logit gradient.
 use graph_io;
+use std::cli;
 
-pub fn fd_listwise_fit(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%x: tensor<RRxWWxf32>, %target: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    println!("    %v1 = stablehlo.constant dense<-3.40282346000000007e+38> : tensor<f32>");
-    fd_line("    %v2 = stablehlo.reduce(%x init: %v1) applies stablehlo.maximum across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v3 = stablehlo.broadcast_in_dim %v2, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v4 = stablehlo.subtract %x, %v3 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v5 = stablehlo.exponential %v4 : tensor<RRxWWxf32>", rows, width);
-    println!("    %v6 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>");
-    fd_line("    %v7 = stablehlo.reduce(%v5 init: %v6) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v8 = stablehlo.broadcast_in_dim %v7, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v9 = stablehlo.log %v8 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v10 = stablehlo.subtract %v4, %v9 : tensor<RRxWWxf32>", rows, width);
+fn fd_listwise_fit_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%x: tensor<RRxWWxf32>, %target: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "    %v1 = stablehlo.constant dense<-3.40282346000000007e+38> : tensor<f32>", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v2 = stablehlo.reduce(%x init: %v1) applies stablehlo.maximum across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.broadcast_in_dim %v2, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.subtract %x, %v3 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v5 = stablehlo.exponential %v4 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "    %v6 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.reduce(%v5 init: %v6) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v8 = stablehlo.broadcast_in_dim %v7, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v9 = stablehlo.log %v8 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v10 = stablehlo.subtract %v4, %v9 : tensor<RRxWWxf32>", rows, width), capture);
     // logp = logsoft(x)
-    fd_line("    %v11 = stablehlo.multiply %target, %v10 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v12 = stablehlo.reduce(%v11 init: %v6) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v13 = stablehlo.broadcast_in_dim %v12, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v14 = stablehlo.negate %v13 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v11 = stablehlo.multiply %target, %v10 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v12 = stablehlo.reduce(%v11 init: %v6) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v13 = stablehlo.broadcast_in_dim %v12, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v14 = stablehlo.negate %v13 : tensor<RRxWWxf32>", rows, width), capture);
     // loss = -rsum(target*logp)
-    fd_line("    %v15 = stablehlo.exponential %v10 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v16 = stablehlo.subtract %v15, %target : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v15 = stablehlo.exponential %v10 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v16 = stablehlo.subtract %v15, %target : tensor<RRxWWxf32>", rows, width), capture);
     // grad = exp(logp)-target
-    fd_line("    return %v14, %v16 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v14, %v16 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_listwise_fit(rows: i64, width: i64) {
+    fd_listwise_fit_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_listwise_fit_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_listwise_fit_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

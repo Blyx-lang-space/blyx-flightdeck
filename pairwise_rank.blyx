@@ -1,25 +1,40 @@
 // Train a pairwise ranker on preferred and rejected scores and return both gradients.
 use graph_io;
+use std::cli;
 
-pub fn fd_pairwise_rank(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%winner: tensor<RRxWWxf32>, %loser: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v1 = stablehlo.subtract %loser, %winner : tensor<RRxWWxf32>", rows, width);
+fn fd_pairwise_rank_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%winner: tensor<RRxWWxf32>, %loser: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v1 = stablehlo.subtract %loser, %winner : tensor<RRxWWxf32>", rows, width), capture);
     // d = loser-winner
-    fd_line("    %v2 = stablehlo.logistic %v1 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v2 = stablehlo.logistic %v1 : tensor<RRxWWxf32>", rows, width), capture);
     // p = sig(d)
-    fd_line("    %v3 = stablehlo.maximum %v1, %v0 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v4 = stablehlo.abs %v1 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v5 = stablehlo.negate %v4 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v6 = stablehlo.exponential %v5 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v7 = stablehlo.log_plus_one %v6 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v8 = stablehlo.add %v3, %v7 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.maximum %v1, %v0 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.abs %v1 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v5 = stablehlo.negate %v4 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v6 = stablehlo.exponential %v5 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.log_plus_one %v6 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v8 = stablehlo.add %v3, %v7 : tensor<RRxWWxf32>", rows, width), capture);
     // loss = maximum(d,0)+log1p(exp(-abs(d)))
-    fd_line("    %v9 = stablehlo.negate %v2 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v9 = stablehlo.negate %v2 : tensor<RRxWWxf32>", rows, width), capture);
     // preferred_grad = -p
     // rejected_grad = p
-    fd_line("    return %v8, %v9, %v2 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v8, %v9, %v2 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_pairwise_rank(rows: i64, width: i64) {
+    fd_pairwise_rank_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_pairwise_rank_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_pairwise_rank_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

@@ -1,20 +1,35 @@
 // Merge two per-example mean gradients using their counts, then emit the merged mean and new count. Nonnegative counts are row constants.
 use graph_io;
+use std::cli;
 
-pub fn fd_weighted_accumulation(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%first: tensor<RRxWWxf32>, %second: tensor<RRxWWxf32>, %count1: tensor<RRxWWxf32>, %count2: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v1 = stablehlo.add %count1, %count2 : tensor<RRxWWxf32>", rows, width);
+fn fd_weighted_accumulation_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%first: tensor<RRxWWxf32>, %second: tensor<RRxWWxf32>, %count1: tensor<RRxWWxf32>, %count2: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v1 = stablehlo.add %count1, %count2 : tensor<RRxWWxf32>", rows, width), capture);
     // count = count1+count2
-    fd_line("    %v2 = stablehlo.multiply %first, %count1 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v3 = stablehlo.multiply %second, %count2 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v4 = stablehlo.add %v2, %v3 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v5 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v6 = stablehlo.maximum %v1, %v5 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v7 = stablehlo.divide %v4, %v6 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v2 = stablehlo.multiply %first, %count1 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.multiply %second, %count2 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.add %v2, %v3 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v5 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v6 = stablehlo.maximum %v1, %v5 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.divide %v4, %v6 : tensor<RRxWWxf32>", rows, width), capture);
     // merged = (first*count1+second*count2)/maximum(count,1)
-    fd_line("    return %v7, %v1 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v7, %v1 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_weighted_accumulation(rows: i64, width: i64) {
+    fd_weighted_accumulation_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_weighted_accumulation_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_weighted_accumulation_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

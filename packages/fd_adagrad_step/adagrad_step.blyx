@@ -1,21 +1,36 @@
 // Accumulate squared gradients and normalize each parameter update by its own history.
 use graph_io;
+use std::cli;
 
-pub fn fd_adagrad_step(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%weight: tensor<RRxWWxf32>, %grad: tensor<RRxWWxf32>, %accumulator: tensor<RRxWWxf32>, %lr: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v1 = stablehlo.multiply %grad, %grad : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v2 = stablehlo.add %accumulator, %v1 : tensor<RRxWWxf32>", rows, width);
+fn fd_adagrad_step_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%weight: tensor<RRxWWxf32>, %grad: tensor<RRxWWxf32>, %accumulator: tensor<RRxWWxf32>, %lr: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v1 = stablehlo.multiply %grad, %grad : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v2 = stablehlo.add %accumulator, %v1 : tensor<RRxWWxf32>", rows, width), capture);
     // next_sum = accumulator+grad*grad
-    fd_line("    %v3 = stablehlo.multiply %lr, %grad : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v4 = stablehlo.sqrt %v2 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v5 = stablehlo.constant dense<1.00000000000000002e-08> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v6 = stablehlo.add %v4, %v5 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v7 = stablehlo.divide %v3, %v6 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v8 = stablehlo.subtract %weight, %v7 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.multiply %lr, %grad : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.sqrt %v2 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v5 = stablehlo.constant dense<1.00000000000000002e-08> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v6 = stablehlo.add %v4, %v5 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.divide %v3, %v6 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v8 = stablehlo.subtract %weight, %v7 : tensor<RRxWWxf32>", rows, width), capture);
     // updated = weight-lr*grad/(sqrt(next_sum)+1e-8)
-    fd_line("    return %v8, %v2 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v8, %v2 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_adagrad_step(rows: i64, width: i64) {
+    fd_adagrad_step_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_adagrad_step_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_adagrad_step_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

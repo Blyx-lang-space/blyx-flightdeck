@@ -1,34 +1,49 @@
 // Compute smoothed soft Dice loss over a row and its probability-space gradient. Use targets and predictions in [0,1].
 use graph_io;
+use std::cli;
 
-pub fn fd_dice_fit(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%prediction: tensor<RRxWWxf32>, %target: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v1 = stablehlo.constant dense<2.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v2 = stablehlo.multiply %prediction, %target : tensor<RRxWWxf32>", rows, width);
-    println!("    %v3 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>");
-    fd_line("    %v4 = stablehlo.reduce(%v2 init: %v3) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v5 = stablehlo.broadcast_in_dim %v4, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v6 = stablehlo.multiply %v1, %v5 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v7 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v8 = stablehlo.add %v6, %v7 : tensor<RRxWWxf32>", rows, width);
+fn fd_dice_fit_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%prediction: tensor<RRxWWxf32>, %target: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v1 = stablehlo.constant dense<2.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v2 = stablehlo.multiply %prediction, %target : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "    %v3 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.reduce(%v2 init: %v3) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v5 = stablehlo.broadcast_in_dim %v4, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v6 = stablehlo.multiply %v1, %v5 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v8 = stablehlo.add %v6, %v7 : tensor<RRxWWxf32>", rows, width), capture);
     // top = 2*rsum(prediction*target)+1
-    fd_line("    %v9 = stablehlo.add %prediction, %target : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v10 = stablehlo.reduce(%v9 init: %v3) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v11 = stablehlo.broadcast_in_dim %v10, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v12 = stablehlo.add %v11, %v7 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v9 = stablehlo.add %prediction, %target : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v10 = stablehlo.reduce(%v9 init: %v3) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v11 = stablehlo.broadcast_in_dim %v10, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v12 = stablehlo.add %v11, %v7 : tensor<RRxWWxf32>", rows, width), capture);
     // bottom = rsum(prediction+target)+1
-    fd_line("    %v13 = stablehlo.divide %v8, %v12 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v14 = stablehlo.subtract %v7, %v13 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v13 = stablehlo.divide %v8, %v12 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v14 = stablehlo.subtract %v7, %v13 : tensor<RRxWWxf32>", rows, width), capture);
     // loss = 1-top/bottom
-    fd_line("    %v15 = stablehlo.multiply %v1, %target : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v16 = stablehlo.multiply %v15, %v12 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v17 = stablehlo.subtract %v8, %v16 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v18 = stablehlo.multiply %v12, %v12 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v19 = stablehlo.divide %v17, %v18 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v15 = stablehlo.multiply %v1, %target : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v16 = stablehlo.multiply %v15, %v12 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v17 = stablehlo.subtract %v8, %v16 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v18 = stablehlo.multiply %v12, %v12 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v19 = stablehlo.divide %v17, %v18 : tensor<RRxWWxf32>", rows, width), capture);
     // grad = (top-2*target*bottom)/(bottom*bottom)
-    fd_line("    return %v14, %v19 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v14, %v19 : tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_dice_fit(rows: i64, width: i64) {
+    fd_dice_fit_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_dice_fit_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_dice_fit_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

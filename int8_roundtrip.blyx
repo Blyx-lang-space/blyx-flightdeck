@@ -1,28 +1,43 @@
 // Simulate symmetric per-row INT8 weight quantization with nearest-even rounding. Return FP32 codes, reconstruction and scale for error analysis.
 use graph_io;
+use std::cli;
 
-pub fn fd_int8_roundtrip(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%x: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v1 = stablehlo.abs %x : tensor<RRxWWxf32>", rows, width);
-    println!("    %v2 = stablehlo.constant dense<-3.40282346000000007e+38> : tensor<f32>");
-    fd_line("    %v3 = stablehlo.reduce(%v1 init: %v2) applies stablehlo.maximum across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v4 = stablehlo.broadcast_in_dim %v3, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v5 = stablehlo.constant dense<1.27000000000000000e+02> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v6 = stablehlo.divide %v4, %v5 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v7 = stablehlo.constant dense<9.99999999999999945e-21> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v8 = stablehlo.maximum %v6, %v7 : tensor<RRxWWxf32>", rows, width);
+fn fd_int8_roundtrip_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%x: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v1 = stablehlo.abs %x : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "    %v2 = stablehlo.constant dense<-3.40282346000000007e+38> : tensor<f32>", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.reduce(%v1 init: %v2) applies stablehlo.maximum across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.broadcast_in_dim %v3, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v5 = stablehlo.constant dense<1.27000000000000000e+02> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v6 = stablehlo.divide %v4, %v5 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.constant dense<9.99999999999999945e-21> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v8 = stablehlo.maximum %v6, %v7 : tensor<RRxWWxf32>", rows, width), capture);
     // scale = maximum(rmax(abs(x))/127,1e-20)
-    fd_line("    %v9 = stablehlo.divide %x, %v8 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v10 = stablehlo.round_nearest_even %v9 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v11 = stablehlo.negate %v5 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v12 = stablehlo.maximum %v10, %v11 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v13 = stablehlo.minimum %v12, %v5 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v9 = stablehlo.divide %x, %v8 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v10 = stablehlo.round_nearest_even %v9 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v11 = stablehlo.negate %v5 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v12 = stablehlo.maximum %v10, %v11 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v13 = stablehlo.minimum %v12, %v5 : tensor<RRxWWxf32>", rows, width), capture);
     // code = clip(rounded(x/scale),-127,127)
-    fd_line("    %v14 = stablehlo.multiply %v13, %v8 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v14 = stablehlo.multiply %v13, %v8 : tensor<RRxWWxf32>", rows, width), capture);
     // decoded = code*scale
-    fd_line("    return %v13, %v14, %v8 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v13, %v14, %v8 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_int8_roundtrip(rows: i64, width: i64) {
+    fd_int8_roundtrip_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_int8_roundtrip_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_int8_roundtrip_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

@@ -1,49 +1,64 @@
 // Normalize each embedding row, add affine gain and bias, and propagate an upstream derivative. Sum gain contributions across rows externally.
 use graph_io;
+use std::cli;
 
-pub fn fd_layernorm_backward(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%x: tensor<RRxWWxf32>, %gain: tensor<RRxWWxf32>, %bias: tensor<RRxWWxf32>, %upstream: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    println!("    %v1 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>");
-    fd_line("    %v2 = stablehlo.reduce(%x init: %v1) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v3 = stablehlo.broadcast_in_dim %v2, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v4 = stablehlo.constant dense<WW.0> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v5 = stablehlo.divide %v3, %v4 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v6 = stablehlo.subtract %x, %v5 : tensor<RRxWWxf32>", rows, width);
+fn fd_layernorm_backward_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%x: tensor<RRxWWxf32>, %gain: tensor<RRxWWxf32>, %bias: tensor<RRxWWxf32>, %upstream: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "    %v1 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<f32>", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v2 = stablehlo.reduce(%x init: %v1) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.broadcast_in_dim %v2, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.constant dense<WW.0> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v5 = stablehlo.divide %v3, %v4 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v6 = stablehlo.subtract %x, %v5 : tensor<RRxWWxf32>", rows, width), capture);
     // c = x-mean(x)
-    fd_line("    %v7 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v8 = stablehlo.multiply %v6, %v6 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v9 = stablehlo.reduce(%v8 init: %v1) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v10 = stablehlo.broadcast_in_dim %v9, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v11 = stablehlo.divide %v10, %v4 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v12 = stablehlo.constant dense<1.00000000000000008e-05> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v13 = stablehlo.add %v11, %v12 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v14 = stablehlo.sqrt %v13 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v15 = stablehlo.divide %v7, %v14 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v8 = stablehlo.multiply %v6, %v6 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v9 = stablehlo.reduce(%v8 init: %v1) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v10 = stablehlo.broadcast_in_dim %v9, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v11 = stablehlo.divide %v10, %v4 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v12 = stablehlo.constant dense<1.00000000000000008e-05> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v13 = stablehlo.add %v11, %v12 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v14 = stablehlo.sqrt %v13 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v15 = stablehlo.divide %v7, %v14 : tensor<RRxWWxf32>", rows, width), capture);
     // inv = 1/sqrt(mean(c*c)+1e-5)
-    fd_line("    %v16 = stablehlo.multiply %v6, %v15 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v16 = stablehlo.multiply %v6, %v15 : tensor<RRxWWxf32>", rows, width), capture);
     // u = c*inv
-    fd_line("    %v17 = stablehlo.multiply %v16, %gain : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v18 = stablehlo.add %v17, %bias : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v17 = stablehlo.multiply %v16, %gain : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v18 = stablehlo.add %v17, %bias : tensor<RRxWWxf32>", rows, width), capture);
     // y = u*gain+bias
-    fd_line("    %v19 = stablehlo.multiply %upstream, %gain : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v19 = stablehlo.multiply %upstream, %gain : tensor<RRxWWxf32>", rows, width), capture);
     // g = upstream*gain
-    fd_line("    %v20 = stablehlo.reduce(%v19 init: %v1) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v21 = stablehlo.broadcast_in_dim %v20, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v22 = stablehlo.divide %v21, %v4 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v23 = stablehlo.subtract %v19, %v22 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v24 = stablehlo.multiply %v19, %v16 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v25 = stablehlo.reduce(%v24 init: %v1) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width);
-    fd_line("    %v26 = stablehlo.broadcast_in_dim %v25, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v27 = stablehlo.divide %v26, %v4 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v28 = stablehlo.multiply %v16, %v27 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v29 = stablehlo.subtract %v23, %v28 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v30 = stablehlo.multiply %v15, %v29 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v20 = stablehlo.reduce(%v19 init: %v1) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v21 = stablehlo.broadcast_in_dim %v20, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v22 = stablehlo.divide %v21, %v4 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v23 = stablehlo.subtract %v19, %v22 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v24 = stablehlo.multiply %v19, %v16 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v25 = stablehlo.reduce(%v24 init: %v1) applies stablehlo.add across dimensions = [1] : (tensor<RRxWWxf32>, tensor<f32>) -> tensor<RRxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v26 = stablehlo.broadcast_in_dim %v25, dims = [0] : (tensor<RRxf32>) -> tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v27 = stablehlo.divide %v26, %v4 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v28 = stablehlo.multiply %v16, %v27 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v29 = stablehlo.subtract %v23, %v28 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v30 = stablehlo.multiply %v15, %v29 : tensor<RRxWWxf32>", rows, width), capture);
     // dx = inv*(g-mean(g)-u*mean(g*u))
-    fd_line("    %v31 = stablehlo.multiply %upstream, %v16 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v31 = stablehlo.multiply %upstream, %v16 : tensor<RRxWWxf32>", rows, width), capture);
     // dg = upstream*u
-    fd_line("    return %v18, %v30, %v31 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v18, %v30, %v31 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_layernorm_backward(rows: i64, width: i64) {
+    fd_layernorm_backward_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_layernorm_backward_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_layernorm_backward_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

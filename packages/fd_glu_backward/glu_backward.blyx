@@ -1,23 +1,38 @@
 // Apply a sigmoid gate and return both activation and gate gradients for a gated linear unit.
 use graph_io;
+use std::cli;
 
-pub fn fd_glu_backward(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%x: tensor<RRxWWxf32>, %gate: tensor<RRxWWxf32>, %upstream: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v1 = stablehlo.logistic %gate : tensor<RRxWWxf32>", rows, width);
+fn fd_glu_backward_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%x: tensor<RRxWWxf32>, %gate: tensor<RRxWWxf32>, %upstream: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v1 = stablehlo.logistic %gate : tensor<RRxWWxf32>", rows, width), capture);
     // p = sig(gate)
-    fd_line("    %v2 = stablehlo.multiply %x, %v1 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v2 = stablehlo.multiply %x, %v1 : tensor<RRxWWxf32>", rows, width), capture);
     // y = x*p
-    fd_line("    %v3 = stablehlo.multiply %upstream, %v1 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.multiply %upstream, %v1 : tensor<RRxWWxf32>", rows, width), capture);
     // dx = upstream*p
-    fd_line("    %v4 = stablehlo.multiply %upstream, %x : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v5 = stablehlo.multiply %v4, %v1 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v6 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v7 = stablehlo.subtract %v6, %v1 : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v8 = stablehlo.multiply %v5, %v7 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.multiply %upstream, %x : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v5 = stablehlo.multiply %v4, %v1 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v6 = stablehlo.constant dense<1.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.subtract %v6, %v1 : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v8 = stablehlo.multiply %v5, %v7 : tensor<RRxWWxf32>", rows, width), capture);
     // dg = upstream*x*p*(1-p)
-    fd_line("    return %v2, %v3, %v8 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v2, %v3, %v8 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_glu_backward(rows: i64, width: i64) {
+    fd_glu_backward_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_glu_backward_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_glu_backward_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }

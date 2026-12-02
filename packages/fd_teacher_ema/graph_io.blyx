@@ -1,9 +1,19 @@
 use std::cli;
 use std::text;
 
-pub fn fd_line(template: str, rows: i64, width: i64) {
+pub fn fd_shape_line(template: str, rows: i64, width: i64) -> str {
     let shaped = args_join(text_split(template, "RR"), int_text(rows));
-    println!(args_join(text_split(shaped, "WW"), int_text(width)));
+    args_join(text_split(shaped, "WW"), int_text(width))
+}
+
+pub fn fd_line(template: str, rows: i64, width: i64) {
+    println!(fd_shape_line(template, rows, width));
+}
+
+pub fn fd_write_graph_line(lines: arglist, line: str, capture: bool) -> arglist {
+    if capture { return args_push(lines, line); }
+    println!(line);
+    lines
 }
 
 pub fn fd_dimension(word: str) -> i64 {

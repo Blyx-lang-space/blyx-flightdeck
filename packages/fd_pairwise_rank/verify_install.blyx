@@ -1,0 +1,14 @@
+use std::cli;
+use std::text;
+use verification;
+
+fn main() {
+    let failed = fd_pairwise_rank_verify_install();
+    if failed != 0 {
+        stderr_line("fd_pairwise_rank: installation check failed");
+        stderr_line(int_text(failed));
+        stderr_line(fd_pairwise_rank_check_name(failed));
+        process_exit(1);
+    }
+    println!("fd_pairwise_rank: installation checks passed");
+}

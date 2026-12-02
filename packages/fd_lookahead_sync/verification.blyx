@@ -1,0 +1,37 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use lookahead_sync;
+use std::cli;
+use std::text;
+
+pub fn fd_lookahead_sync_verify_install() -> i64 {
+    let graph = fd_lookahead_sync_graph(2, 7);
+    let lines = text_split(graph, "\n");
+    let other = text_split(fd_lookahead_sync_graph(3, 5), "\n");
+    // preserve every line and the final newline
+    if !(args_len(lines) == 11 && args_at(lines, 10) == "") { return 1; }
+    // export the declared input and result shapes
+    if !(args_at(lines, 1) == "  func.func @main(%fast: tensor<2x7xf32>, %slow: tensor<2x7xf32>, %alpha: tensor<2x7xf32>) -> (tensor<2x7xf32>, tensor<2x7xf32>) {") { return 2; }
+    // emit the expected StableHLO operation
+    if !(args_at(lines, 3) == "    %v1 = stablehlo.subtract %fast, %slow : tensor<2x7xf32>") { return 3; }
+    // return the declared result tensors
+    if !(args_at(lines, 7) == "    return %v3, %v4 : tensor<2x7xf32>, tensor<2x7xf32>") { return 4; }
+    // substitute a second pair of dimensions
+    if !(args_at(other, 1) == "  func.func @main(%fast: tensor<3x5xf32>, %slow: tensor<3x5xf32>, %alpha: tensor<3x5xf32>) -> (tensor<3x5xf32>, tensor<3x5xf32>) {") { return 5; }
+    // reject empty dimensions
+    if !(fd_lookahead_sync_graph(0, 7) == "" && fd_lookahead_sync_graph(2, 0) == "") { return 6; }
+    // reject dimensions above the Flightdeck shape limit
+    if !(fd_lookahead_sync_graph(1048577, 7) == "" && fd_lookahead_sync_graph(2, 1048577) == "") { return 7; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn fd_lookahead_sync_check_name(code: i64) -> str {
+    if code == 1 { return "preserve every line and the final newline"; }
+    if code == 2 { return "export the declared input and result shapes"; }
+    if code == 3 { return "emit the expected StableHLO operation"; }
+    if code == 4 { return "return the declared result tensors"; }
+    if code == 5 { return "substitute a second pair of dimensions"; }
+    if code == 6 { return "reject empty dimensions"; }
+    if code == 7 { return "reject dimensions above the Flightdeck shape limit"; }
+    ""
+}

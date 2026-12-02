@@ -1,27 +1,42 @@
 // Rotate even and odd feature pairs with supplied sine and cosine tables and backpropagate to the input pair.
 use graph_io;
+use std::cli;
 
-pub fn fd_rope_pairs(rows: i64, width: i64) {
-    println!("module {");
-    fd_line("  func.func @main(%even: tensor<RRxWWxf32>, %odd: tensor<RRxWWxf32>, %cosine: tensor<RRxWWxf32>, %sine: tensor<RRxWWxf32>, %grad_even: tensor<RRxWWxf32>, %grad_odd: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width);
-    fd_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v1 = stablehlo.multiply %even, %cosine : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v2 = stablehlo.multiply %odd, %sine : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v3 = stablehlo.subtract %v1, %v2 : tensor<RRxWWxf32>", rows, width);
+fn fd_rope_pairs_render(rows: i64, width: i64, capture: bool) -> arglist {
+    let mut lines = args_new();
+    lines = fd_write_graph_line(lines, "module {", capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("  func.func @main(%even: tensor<RRxWWxf32>, %odd: tensor<RRxWWxf32>, %cosine: tensor<RRxWWxf32>, %sine: tensor<RRxWWxf32>, %grad_even: tensor<RRxWWxf32>, %grad_odd: tensor<RRxWWxf32>) -> (tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>) {", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v0 = stablehlo.constant dense<0.00000000000000000e+00> : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v1 = stablehlo.multiply %even, %cosine : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v2 = stablehlo.multiply %odd, %sine : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v3 = stablehlo.subtract %v1, %v2 : tensor<RRxWWxf32>", rows, width), capture);
     // out_even = even*cosine-odd*sine
-    fd_line("    %v4 = stablehlo.multiply %even, %sine : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v5 = stablehlo.multiply %odd, %cosine : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v6 = stablehlo.add %v4, %v5 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v4 = stablehlo.multiply %even, %sine : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v5 = stablehlo.multiply %odd, %cosine : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v6 = stablehlo.add %v4, %v5 : tensor<RRxWWxf32>", rows, width), capture);
     // out_odd = even*sine+odd*cosine
-    fd_line("    %v7 = stablehlo.multiply %grad_even, %cosine : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v8 = stablehlo.multiply %grad_odd, %sine : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v9 = stablehlo.add %v7, %v8 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v7 = stablehlo.multiply %grad_even, %cosine : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v8 = stablehlo.multiply %grad_odd, %sine : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v9 = stablehlo.add %v7, %v8 : tensor<RRxWWxf32>", rows, width), capture);
     // dx_even = grad_even*cosine+grad_odd*sine
-    fd_line("    %v10 = stablehlo.multiply %grad_odd, %cosine : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v11 = stablehlo.multiply %grad_even, %sine : tensor<RRxWWxf32>", rows, width);
-    fd_line("    %v12 = stablehlo.subtract %v10, %v11 : tensor<RRxWWxf32>", rows, width);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v10 = stablehlo.multiply %grad_odd, %cosine : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v11 = stablehlo.multiply %grad_even, %sine : tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, fd_shape_line("    %v12 = stablehlo.subtract %v10, %v11 : tensor<RRxWWxf32>", rows, width), capture);
     // dx_odd = grad_odd*cosine-grad_even*sine
-    fd_line("    return %v3, %v6, %v9, %v12 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width);
-    println!("  }");
-    println!("}");
+    lines = fd_write_graph_line(lines, fd_shape_line("    return %v3, %v6, %v9, %v12 : tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>, tensor<RRxWWxf32>", rows, width), capture);
+    lines = fd_write_graph_line(lines, "  }", capture);
+    lines = fd_write_graph_line(lines, "}", capture);
+    lines
+}
+
+// Stream the original StableHLO module one line at a time.
+pub fn fd_rope_pairs(rows: i64, width: i64) {
+    fd_rope_pairs_render(rows, width, false);
+}
+
+// Return the complete module, including its final newline, for file or API consumers.
+pub fn fd_rope_pairs_graph(rows: i64, width: i64) -> str {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return ""; }
+    let lines = fd_rope_pairs_render(rows, width, true);
+    args_join(args_push(lines, ""), "\n")
 }
