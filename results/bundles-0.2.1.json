@@ -1,0 +1,39 @@
+{
+  "exporter": "flightdeck 0.2.1",
+  "exporter_sha256": "855594fe77b3bf1a0cc465683218032b0eb1d2f8537fa8c7649a94d99541e824",
+  "platform": "Windows AMD64",
+  "iree_runtime": "3.14.0",
+  "iree_compiler": "3.14.0",
+  "numpy": "2.5.5",
+  "workflows": 50,
+  "shapes": [
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      4
+    ]
+  ],
+  "seed_offsets": [
+    12,
+    96
+  ],
+  "rtol": 4e-05,
+  "atol": 4e-05,
+  "measurements": [
+    {
+      "driver": "local-task",
+      "output_tensors": 472,
+      "output_values": 2360,
+      "maximum_absolute_error": 7.474640284499401e-06
+    },
+    {
+      "driver": "vulkan",
+      "output_tensors": 472,
+      "output_values": 2360,
+      "maximum_absolute_error": 7.474640284499401e-06
+    }
+  ]
+}

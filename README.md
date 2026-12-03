@@ -11,6 +11,13 @@ Flightdeck contains 50 composable FP32 tensor workflows written in Blyx. Export 
 
 Flightdeck 0.2.1 exports one graph at a single shape or packages several shapes into one StableHLO module. Download the executable for your platform and verify its SHA-256. [Windows x64](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/flightdeck-windows-x64.exe) · [Linux x64](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/flightdeck-linux-x64.tar.gz) · [macOS Arm64](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/flightdeck-macos-arm64.tar.gz) · [Checksums](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/SHA256SUMS)
 
+With Homebrew on Apple Silicon macOS or x86-64 Linux, run `brew install rahulchaube1/blyx/flightdeck`. On Windows x64, add the Blyx bucket to Scoop once and install the same `flightdeck` command.
+
+```powershell
+scoop bucket add blyx https://github.com/Rahulchaube1/scoop-blyx
+scoop install blyx/flightdeck
+```
+
 Run `flightdeck --version` to check your installation and `flightdeck list` to see the 50 workflow names. To build the exporter yourself, run `blyxc build main.blyx -o flightdeck` with the Blyx 0.2.3 numerical toolchain, Rust and a linker. The standalone exporter writes StableHLO without a compiler installed. To execute the exported graph, install IREE with `python -m pip install iree-base-compiler==3.14.0 iree-base-runtime==3.14.0`. Ensure the IREE tools are on PATH. GPU execution requires a Vulkan-capable driver.
 
 ```sh
@@ -35,6 +42,8 @@ blyxc native-run fd_masked_attention-demo/main.blyx
 Use `nest add fd_masked_attention@0.2.0` in an existing Blyx project to import the module. The editor bundles the workflow sources and adds **Blyx Flightdeck: Open Training Workflow** to the Command Palette. [Nest package](https://nest.blyx-lang.space/packages/fd_masked_attention.html) · [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=RahulChaube.blyx-flightdeck) · [Open VSX](https://open-vsx.org/extension/RahulChaube/blyx-flightdeck)
 
 ## Validation
+
+The 0.2.1 Windows download exported every workflow at shapes `2x3`, `1x4`, `2x3`. Each of the 50 modules kept one function per distinct shape. We ran all 100 functions with two input sets on an Intel Core i5-12450H CPU and Intel UHD Vulkan GPU. Each device produced 472 output tensors containing 2,360 FP32 values. The largest absolute difference from the float64 reference was 0.000007475 on either device. [Numerical results and binary checksum](results/bundles-0.2.1.json) · [Run the same comparisons](verification/README.md)
 
 All 50 workflows ran at shapes 1×1, 2×7 and 3×64 with two deterministic input sets per shape on an Intel UHD Vulkan GPU and on the IREE CPU backend. The NumPy references evaluate the specified formulas in float64. Tests allow 4e-5 absolute and relative error. A separate synthetic classifier trained 80 full-batch steps on 32 examples and classified 230 of 256 held-out examples correctly on each backend. No throughput or cross-device speedup is claimed.
 
