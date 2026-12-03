@@ -1,0 +1,17 @@
+use std::cli;
+use std::text;
+use batch;
+use logsoftmax_backward;
+
+fn main() {
+    let module = fd_logsoftmax_backward_shape_bundle(args_push(args_push(args_push(args_new(), "2x3"), "1x4"), "2x3"));
+    let expected_a = args_join(text_split(fd_logsoftmax_backward_graph(2, 3), "@main("), "@main_2x3(");
+    let expected_b = args_join(text_split(fd_logsoftmax_backward_graph(1, 4), "@main("), "@main_1x4(");
+    let combined = text_concat(text_before(expected_a, "\n}\n"), text_after(expected_b, "module {"));
+    if module != combined { process_exit(1); }
+    if fd_logsoftmax_backward_shape_bundle(args_new()) != "" { process_exit(2); }
+    if fd_logsoftmax_backward_shape_bundle(args_push(args_new(), "0x3")) != "" { process_exit(3); }
+    if fd_logsoftmax_backward_shape_bundle(args_push(args_new(), "1x1048577")) != "" { process_exit(4); }
+    if fd_logsoftmax_backward_shape_bundle(args_push(args_new(), "02x3")) != "" { process_exit(5); }
+    if fd_logsoftmax_backward_shape_bundle(args_push(args_push(args_new(), "1x4"), "2x3x1")) != "" { process_exit(6); }
+}

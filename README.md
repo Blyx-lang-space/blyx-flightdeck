@@ -132,3 +132,10 @@ blyxc native-run vendor/fd_adamw_step/verify_install.blyx
 The command checks the declared tensor signature, emitted operation, return values and dimension boundaries. Exit status 0 means every assertion passed. On failure it writes the numbered case and its description to standard error and exits with status 1. Each package README gives its own import path.
 
 A program can also call `fd_adamw_step_graph(rows, width)` to receive the entire StableHLO module as a string, including its final newline. Every graph package exports its corresponding `_graph` function. The existing `fd_adamw_step(rows, width)` API streams the same valid module to standard output.
+
+<!-- blyx-batch-api -->
+## Multi-shape modules
+
+Each of the 50 packages under `packages/fd_*` includes a `batch.blyx` module. Its `*_shape_bundle` function accepts an argument list of canonical `ROWSxWIDTH` values and returns a single StableHLO module with one function per distinct shape. Every package also has a `batch_cli.blyx` entry that emits the module or exits with code 2 for incorrect dimensions.
+
+For example, run `blyxc native-run packages/fd_adamw_step/batch_cli.blyx -- 2x3 1x4 2x3 > optimizer.mlir` to export AdamW at two shapes. The entry points are `@main_2x3` and `@main_1x4`.

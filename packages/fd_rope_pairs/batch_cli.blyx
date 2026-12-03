@@ -1,0 +1,9 @@
+use std::cli;
+use std::text;
+use batch;
+
+fn main() {
+    let module = fd_rope_pairs_shape_bundle(cli_args());
+    if module == "" { stderr_line("Use one or more ROWSxWIDTH shapes with each dimension in 1..1048576."); process_exit(2); }
+    print!(module);
+}

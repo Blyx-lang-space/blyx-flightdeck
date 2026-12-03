@@ -26,3 +26,10 @@ Call `fd_adamw_step_graph(rows, width)` to get the emitted StableHLO as a string
 The [Blyx framework editor source](https://github.com/Rahulchaube1/blyxxxx/tree/framework-editors-2026.12/editors/frameworks) also documents the editor editions.
 
 <!-- /blyx-installation-check -->
+
+<!-- blyx-batch-api -->
+## Compile several fixed shapes together
+
+Import `vendor::fd_adamw_step::batch` and pass a Blyx argument list of shape strings to `fd_adamw_step_shape_bundle(shapes)`. For instance, `2x3`, `1x4`, `2x3` yields one StableHLO module with entries `@main_2x3` and `@main_1x4` in that order. Each entry has the same tensors and computation as the corresponding `fd_adamw_step_graph(rows, width)` module. Repeated shapes share an entry. A dimension must be a canonical decimal between 1 and 1,048,576. Empty lists and invalid shapes return an empty string.
+
+From the extracted Nest package, run `blyxc native-run vendor/fd_adamw_step/batch_cli.blyx -- 2x3 1x4 2x3 > model.mlir`. A successful call writes the complete module. An invalid request exits with status 2 and writes its diagnostic to standard error.
