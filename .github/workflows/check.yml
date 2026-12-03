@@ -43,9 +43,9 @@ jobs:
           MODE: ${{ inputs.mode }}
         run: |
           set -euo pipefail
-          options=()
-          if [[ "$MODE" == "restore-v0.2.0" ]]; then options+=(--legacy); fi
-          python verification/package_exporter.py source dist "${options[@]}"
+          set --
+          if [[ "$MODE" == "restore-v0.2.0" ]]; then set -- --legacy; fi
+          python verification/package_exporter.py source dist "$@"
       - name: Execute the released logistic-loss example on a CPU
         if: runner.os == 'Linux'
         shell: bash
@@ -55,9 +55,9 @@ jobs:
           set -euo pipefail
           python -m pip install --disable-pip-version-check iree-base-compiler==3.14.0 iree-base-runtime==3.14.0
           tar -xzf dist/flightdeck-linux-x64.tar.gz -C "$RUNNER_TEMP" flightdeck
-          options=()
-          if [[ "$MODE" == "restore-v0.2.0" ]]; then options+=(--legacy); fi
-          python verification/run_exported_graph.py "$RUNNER_TEMP/flightdeck" "${options[@]}"
+          set --
+          if [[ "$MODE" == "restore-v0.2.0" ]]; then set -- --legacy; fi
+          python verification/run_exported_graph.py "$RUNNER_TEMP/flightdeck" "$@"
       - uses: actions/upload-artifact@v4
         with:
           name: flightdeck-${{ matrix.target }}
