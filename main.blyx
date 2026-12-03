@@ -1,4 +1,5 @@
 use std::cli;
+use std::text;
 use graph_io;
 use logistic_loss;
 use huber_fit;
@@ -51,66 +52,134 @@ use guidance_mix;
 use policy_ratio;
 use preference_dpo;
 
-fn main() {
-    let args = cli_args();
-    if args_len(args) != 3 {
-        stderr_line("Usage: flightdeck WORKFLOW ROWS WIDTH (writes StableHLO on stdout)");
+fn workflow_graph(name: str, rows: i64, width: i64) -> str {
+    if name == "logistic-loss" { return fd_logistic_loss_graph(rows, width); }
+    if name == "huber-fit" { return fd_huber_fit_graph(rows, width); }
+    if name == "pseudo-huber" { return fd_pseudo_huber_graph(rows, width); }
+    if name == "quantile-fit" { return fd_quantile_fit_graph(rows, width); }
+    if name == "log-cosh" { return fd_log_cosh_graph(rows, width); }
+    if name == "squared-hinge" { return fd_squared_hinge_graph(rows, width); }
+    if name == "poisson-fit" { return fd_poisson_fit_graph(rows, width); }
+    if name == "cauchy-fit" { return fd_cauchy_fit_graph(rows, width); }
+    if name == "pairwise-rank" { return fd_pairwise_rank_graph(rows, width); }
+    if name == "listwise-fit" { return fd_listwise_fit_graph(rows, width); }
+    if name == "teacher-fit" { return fd_teacher_fit_graph(rows, width); }
+    if name == "brier-fit" { return fd_brier_fit_graph(rows, width); }
+    if name == "dice-fit" { return fd_dice_fit_graph(rows, width); }
+    if name == "cosine-fit" { return fd_cosine_fit_graph(rows, width); }
+    if name == "momentum-step" { return fd_momentum_step_graph(rows, width); }
+    if name == "nesterov-step" { return fd_nesterov_step_graph(rows, width); }
+    if name == "adagrad-step" { return fd_adagrad_step_graph(rows, width); }
+    if name == "rmsprop-step" { return fd_rmsprop_step_graph(rows, width); }
+    if name == "adamw-step" { return fd_adamw_step_graph(rows, width); }
+    if name == "lion-step" { return fd_lion_step_graph(rows, width); }
+    if name == "amsgrad-step" { return fd_amsgrad_step_graph(rows, width); }
+    if name == "adadelta-step" { return fd_adadelta_step_graph(rows, width); }
+    if name == "lars-step" { return fd_lars_step_graph(rows, width); }
+    if name == "lookahead-sync" { return fd_lookahead_sync_graph(rows, width); }
+    if name == "rmsnorm-backward" { return fd_rmsnorm_backward_graph(rows, width); }
+    if name == "layernorm-backward" { return fd_layernorm_backward_graph(rows, width); }
+    if name == "swiglu-backward" { return fd_swiglu_backward_graph(rows, width); }
+    if name == "geglu-backward" { return fd_geglu_backward_graph(rows, width); }
+    if name == "reglu-backward" { return fd_reglu_backward_graph(rows, width); }
+    if name == "rope-pairs" { return fd_rope_pairs_graph(rows, width); }
+    if name == "softmax-backward" { return fd_softmax_backward_graph(rows, width); }
+    if name == "logsoftmax-backward" { return fd_logsoftmax_backward_graph(rows, width); }
+    if name == "masked-attention" { return fd_masked_attention_graph(rows, width); }
+    if name == "residual-rms" { return fd_residual_rms_graph(rows, width); }
+    if name == "unit-embeddings" { return fd_unit_embeddings_graph(rows, width); }
+    if name == "glu-backward" { return fd_glu_backward_graph(rows, width); }
+    if name == "clip-row-grad" { return fd_clip_row_grad_graph(rows, width); }
+    if name == "centralize-grad" { return fd_centralize_grad_graph(rows, width); }
+    if name == "adaptive-clip" { return fd_adaptive_clip_graph(rows, width); }
+    if name == "gradient-conflict" { return fd_gradient_conflict_graph(rows, width); }
+    if name == "weighted-accumulation" { return fd_weighted_accumulation_graph(rows, width); }
+    if name == "teacher-ema" { return fd_teacher_ema_graph(rows, width); }
+    if name == "int8-roundtrip" { return fd_int8_roundtrip_graph(rows, width); }
+    if name == "affine-quantize" { return fd_affine_quantize_graph(rows, width); }
+    if name == "error-feedback" { return fd_error_feedback_graph(rows, width); }
+    if name == "ternary-compress" { return fd_ternary_compress_graph(rows, width); }
+    if name == "logit-ensemble" { return fd_logit_ensemble_graph(rows, width); }
+    if name == "guidance-mix" { return fd_guidance_mix_graph(rows, width); }
+    if name == "policy-ratio" { return fd_policy_ratio_graph(rows, width); }
+    if name == "preference-dpo" { return fd_preference_dpo_graph(rows, width); }
+    stderr_line("Unknown workflow. Run flightdeck list for the available names.");
+    process_exit(2);
+    ""
+}
+
+fn list_workflows() {
+    println!("logistic-loss\nhuber-fit\npseudo-huber\nquantile-fit\nlog-cosh");
+    println!("squared-hinge\npoisson-fit\ncauchy-fit\npairwise-rank\nlistwise-fit");
+    println!("teacher-fit\nbrier-fit\ndice-fit\ncosine-fit\nmomentum-step");
+    println!("nesterov-step\nadagrad-step\nrmsprop-step\nadamw-step\nlion-step");
+    println!("amsgrad-step\nadadelta-step\nlars-step\nlookahead-sync\nrmsnorm-backward");
+    println!("layernorm-backward\nswiglu-backward\ngeglu-backward\nreglu-backward\nrope-pairs");
+    println!("softmax-backward\nlogsoftmax-backward\nmasked-attention\nresidual-rms\nunit-embeddings");
+    println!("glu-backward\nclip-row-grad\ncentralize-grad\nadaptive-clip\ngradient-conflict");
+    println!("weighted-accumulation\nteacher-ema\nint8-roundtrip\naffine-quantize\nerror-feedback");
+    println!("ternary-compress\nlogit-ensemble\nguidance-mix\npolicy-ratio\npreference-dpo");
+}
+
+fn usage() -> str {
+    "Usage: flightdeck WORKFLOW ROWS WIDTH\n       flightdeck bundle WORKFLOW ROWSxWIDTH [ROWSxWIDTH ...]\n       flightdeck list\n       flightdeck --version"
+}
+
+fn check_elements(rows: i64, width: i64) {
+    if rows * width > 16777216 {
+        stderr_line("Maximum 16777216 elements per tensor.");
         process_exit(2);
     }
-    let name = args_at(args, 0);
+}
+
+fn emit_bundle(name: str, args: arglist) {
+    let mut seen = args_new();
+    let mut parts = args_push(args_new(), "module {");
+    let mut i = 2;
+    while i < args_len(args) {
+        let shape = args_at(args, i);
+        let dimensions = text_split(shape, "x");
+        if args_len(dimensions) != 2 {
+            stderr_line("Expected ROWSxWIDTH, for example 2x3."); process_exit(2);
+        }
+        let row_text = args_at(dimensions, 0);
+        let width_text = args_at(dimensions, 1);
+        let rows = fd_dimension(row_text);
+        let width = fd_dimension(width_text);
+        if row_text != int_text(rows) || width_text != int_text(width) {
+            stderr_line("Shape dimensions must use canonical decimal spelling, for example 2x3."); process_exit(2);
+        }
+        check_elements(rows, width);
+        let mut j = 0;
+        while j < args_len(seen) && args_at(seen, j) != shape { j += 1; }
+        if j == args_len(seen) {
+            seen = args_push(seen, shape);
+            let graph = workflow_graph(name, rows, width);
+            let body = text_before(text_after(graph, "module {\n"), "\n}\n");
+            let symbol = text_concat(text_concat("@main_", shape), "(");
+            parts = args_push(parts, args_join(text_split(body, "@main("), symbol));
+        }
+        i += 1;
+    }
+    // Delay writing until every shape has passed validation.
+    println!(args_join(args_push(parts, "}"), "\n"));
+}
+
+fn main() {
+    let args = cli_args();
+    let count = args_len(args);
+    if count == 1 {
+        let command = args_at(args, 0);
+        if command == "--version" { println!("flightdeck 0.2.1"); return; }
+        if command == "--help" { println!(usage()); return; }
+        if command == "list" { list_workflows(); return; }
+    }
+    if count >= 3 && args_at(args, 0) == "bundle" {
+        emit_bundle(args_at(args, 1), args); return;
+    }
+    if count != 3 { stderr_line(usage()); process_exit(2); }
     let rows = fd_dimension(args_at(args, 1));
     let width = fd_dimension(args_at(args, 2));
-    if rows * width > 16777216 { stderr_line("Maximum 16777216 elements per tensor."); process_exit(2); }
-    if name == "logistic-loss" { fd_logistic_loss(rows, width); return; }
-    if name == "huber-fit" { fd_huber_fit(rows, width); return; }
-    if name == "pseudo-huber" { fd_pseudo_huber(rows, width); return; }
-    if name == "quantile-fit" { fd_quantile_fit(rows, width); return; }
-    if name == "log-cosh" { fd_log_cosh(rows, width); return; }
-    if name == "squared-hinge" { fd_squared_hinge(rows, width); return; }
-    if name == "poisson-fit" { fd_poisson_fit(rows, width); return; }
-    if name == "cauchy-fit" { fd_cauchy_fit(rows, width); return; }
-    if name == "pairwise-rank" { fd_pairwise_rank(rows, width); return; }
-    if name == "listwise-fit" { fd_listwise_fit(rows, width); return; }
-    if name == "teacher-fit" { fd_teacher_fit(rows, width); return; }
-    if name == "brier-fit" { fd_brier_fit(rows, width); return; }
-    if name == "dice-fit" { fd_dice_fit(rows, width); return; }
-    if name == "cosine-fit" { fd_cosine_fit(rows, width); return; }
-    if name == "momentum-step" { fd_momentum_step(rows, width); return; }
-    if name == "nesterov-step" { fd_nesterov_step(rows, width); return; }
-    if name == "adagrad-step" { fd_adagrad_step(rows, width); return; }
-    if name == "rmsprop-step" { fd_rmsprop_step(rows, width); return; }
-    if name == "adamw-step" { fd_adamw_step(rows, width); return; }
-    if name == "lion-step" { fd_lion_step(rows, width); return; }
-    if name == "amsgrad-step" { fd_amsgrad_step(rows, width); return; }
-    if name == "adadelta-step" { fd_adadelta_step(rows, width); return; }
-    if name == "lars-step" { fd_lars_step(rows, width); return; }
-    if name == "lookahead-sync" { fd_lookahead_sync(rows, width); return; }
-    if name == "rmsnorm-backward" { fd_rmsnorm_backward(rows, width); return; }
-    if name == "layernorm-backward" { fd_layernorm_backward(rows, width); return; }
-    if name == "swiglu-backward" { fd_swiglu_backward(rows, width); return; }
-    if name == "geglu-backward" { fd_geglu_backward(rows, width); return; }
-    if name == "reglu-backward" { fd_reglu_backward(rows, width); return; }
-    if name == "rope-pairs" { fd_rope_pairs(rows, width); return; }
-    if name == "softmax-backward" { fd_softmax_backward(rows, width); return; }
-    if name == "logsoftmax-backward" { fd_logsoftmax_backward(rows, width); return; }
-    if name == "masked-attention" { fd_masked_attention(rows, width); return; }
-    if name == "residual-rms" { fd_residual_rms(rows, width); return; }
-    if name == "unit-embeddings" { fd_unit_embeddings(rows, width); return; }
-    if name == "glu-backward" { fd_glu_backward(rows, width); return; }
-    if name == "clip-row-grad" { fd_clip_row_grad(rows, width); return; }
-    if name == "centralize-grad" { fd_centralize_grad(rows, width); return; }
-    if name == "adaptive-clip" { fd_adaptive_clip(rows, width); return; }
-    if name == "gradient-conflict" { fd_gradient_conflict(rows, width); return; }
-    if name == "weighted-accumulation" { fd_weighted_accumulation(rows, width); return; }
-    if name == "teacher-ema" { fd_teacher_ema(rows, width); return; }
-    if name == "int8-roundtrip" { fd_int8_roundtrip(rows, width); return; }
-    if name == "affine-quantize" { fd_affine_quantize(rows, width); return; }
-    if name == "error-feedback" { fd_error_feedback(rows, width); return; }
-    if name == "ternary-compress" { fd_ternary_compress(rows, width); return; }
-    if name == "logit-ensemble" { fd_logit_ensemble(rows, width); return; }
-    if name == "guidance-mix" { fd_guidance_mix(rows, width); return; }
-    if name == "policy-ratio" { fd_policy_ratio(rows, width); return; }
-    if name == "preference-dpo" { fd_preference_dpo(rows, width); return; }
-    stderr_line("Unknown workflow. See catalog.json for available names.");
-    process_exit(2);
+    check_elements(rows, width);
+    print!(workflow_graph(args_at(args, 0), rows, width));
 }

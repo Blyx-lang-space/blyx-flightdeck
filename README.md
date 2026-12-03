@@ -9,7 +9,9 @@ Flightdeck contains 50 composable FP32 tensor workflows written in Blyx. Export 
 
 ## Run a workflow
 
-Download the Windows x64, Linux x64 or macOS (Apple silicon) exporter from [releases](https://github.com/Rahulchaube1/blyx-flightdeck/releases/latest), or build it from this directory with `blyxc build main.blyx -o flightdeck` using Blyx 0.2.2, Rust and a linker. Install IREE with `python -m pip install iree-base-compiler==3.14.0 iree-base-runtime==3.14.0`. Ensure the resulting commands are on PATH. Use a Vulkan-capable driver for GPU execution.
+Flightdeck 0.2.1 exports one graph at a single shape or packages several shapes into one StableHLO module. Download the executable for your platform and verify its SHA-256. [Windows x64](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/flightdeck-windows-x64.exe) · [Linux x64](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/flightdeck-linux-x64.tar.gz) · [macOS Arm64](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/flightdeck-macos-arm64.tar.gz) · [Checksums](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/SHA256SUMS)
+
+Run `flightdeck --version` to check your installation and `flightdeck list` to see the 50 workflow names. To build the exporter yourself, run `blyxc build main.blyx -o flightdeck` with the Blyx 0.2.3 numerical toolchain, Rust and a linker. The standalone exporter writes StableHLO without a compiler installed. To execute the exported graph, install IREE with `python -m pip install iree-base-compiler==3.14.0 iree-base-runtime==3.14.0`. Ensure the IREE tools are on PATH. GPU execution requires a Vulkan-capable driver.
 
 ```sh
 flightdeck logistic-loss 1 4 > loss.mlir
@@ -26,11 +28,11 @@ Every argument and output has shape [rows, width]. Reductions apply to the width
 Nest can install an individual module and its reviewed example. From a clean directory, run the following commands to export the example graph.
 
 ```sh
-nest demo fd_masked_attention@0.1.0
+nest demo fd_masked_attention@0.2.0
 blyxc native-run fd_masked_attention-demo/main.blyx
 ```
 
-Use `nest add fd_masked_attention@0.1.0` in an existing Blyx project to import the module. The editor bundles all 50 sources and adds **Blyx Flightdeck: Open Training Workflow** to the Command Palette. [Nest package](https://nest.blyx-lang.space/packages/fd_masked_attention.html) · [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=RahulChaube.blyx-flightdeck) · [Open VSX](https://open-vsx.org/extension/RahulChaube/blyx-flightdeck)
+Use `nest add fd_masked_attention@0.2.0` in an existing Blyx project to import the module. The editor bundles the workflow sources and adds **Blyx Flightdeck: Open Training Workflow** to the Command Palette. [Nest package](https://nest.blyx-lang.space/packages/fd_masked_attention.html) · [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=RahulChaube.blyx-flightdeck) · [Open VSX](https://open-vsx.org/extension/RahulChaube/blyx-flightdeck)
 
 ## Validation
 
@@ -135,6 +137,15 @@ A program can also call `fd_adamw_step_graph(rows, width)` to receive the entire
 
 <!-- blyx-batch-api -->
 ## Multi-shape modules
+
+The 0.2.1 aggregate exporter accepts the same workflow names as the single-shape command. This command writes one module containing `@main_2x3` and `@main_1x4`. Repeating a shape preserves the original order and emits that function only once.
+
+```sh
+flightdeck bundle adamw-step 2x3 1x4 2x3 > optimizer.mlir
+iree-compile optimizer.mlir --iree-hal-target-backends=llvm-cpu -o optimizer.vmfb
+```
+
+Use positive decimal dimensions without leading zeroes in shape names. The aggregate exporter applies its 16,777,216-element limit to each tensor. Invalid requests exit with status 2 and leave standard output empty. The Windows, Linux and macOS builds each compare all 50 aggregate exports with the corresponding package's output for the same shapes.
 
 Each of the 50 packages under `packages/fd_*` includes a `batch.blyx` module. Its `*_shape_bundle` function accepts an argument list of canonical `ROWSxWIDTH` values and returns a single StableHLO module with one function per distinct shape. Every package also has a `batch_cli.blyx` entry that emits the module or exits with code 2 for incorrect dimensions.
 

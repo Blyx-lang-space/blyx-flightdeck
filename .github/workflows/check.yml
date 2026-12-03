@@ -1,31 +1,90 @@
-name: Test the Blyx exporter
-on: [push, pull_request]
+name: Test and release the Flightdeck exporter
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Source revision to build
+        type: choice
+        options: [current, restore-v0.2.0]
+        default: current
 permissions:
   contents: read
+env:
+  SOURCE_REF: ${{ inputs.mode == 'restore-v0.2.0' && '9ecb219c20305a20fc18fcad77bf7eeaa83985d5' || github.sha }}
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, target: x86_64-unknown-linux-gnu, sha: bcbd5fe88a9f8bee4151f00e451e2a5e1047ea9f22b37337861bf0cf1774c482}
-          - {os: macos-latest, target: aarch64-apple-darwin, sha: 6ff485ed07ef053b6466909fd5db089bfcafdaab8acb5dec3e7ae9a9b9f56f3c}
+          - {os: ubuntu-24.04, target: linux-x64}
+          - {os: macos-15, target: macos-arm64}
+          - {os: windows-2025, target: windows-x64}
     runs-on: ${{ matrix.os }}
     steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Verify compiler archive and build Flightdeck
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          path: source
+          persist-credentials: false
+      - name: Build the native exporter and compare all 50 workflows with the Blyx packages
+        shell: bash
         env:
-          TARGET: ${{ matrix.target }}
-          DIGEST: ${{ matrix.sha }}
+          MODE: ${{ inputs.mode }}
         run: |
-          set -eu
-          curl -fsSL --retry 3 "https://github.com/Rahulchaube1/blyxxxx/releases/download/v0.2.2/blyx-v0.2.2-$TARGET.tar.gz" -o "$RUNNER_TEMP/cli.tar.gz"
-          echo "$DIGEST  $RUNNER_TEMP/cli.tar.gz" | shasum -a 256 -c -
-          mkdir "$RUNNER_TEMP/compiler"
-          tar -xf "$RUNNER_TEMP/cli.tar.gz" -C "$RUNNER_TEMP/compiler"
-          compiler=$(find "$RUNNER_TEMP/compiler" -type f -name blyxc | head -1)
-          "$compiler" build main.blyx -o flightdeck
-          python3 verification/smoke.py ./flightdeck
+          set -euo pipefail
+          options=()
+          if [[ "$MODE" == "restore-v0.2.0" ]]; then options+=(--legacy); fi
+          python verification/package_exporter.py source dist "${options[@]}"
+      - name: Execute the released logistic-loss example on a CPU
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check iree-base-compiler==3.14.0 iree-base-runtime==3.14.0
+          tar -xzf dist/flightdeck-linux-x64.tar.gz -C "$RUNNER_TEMP" flightdeck
+          options=()
+          if [[ "$MODE" == "restore-v0.2.0" ]]; then options+=(--legacy); fi
+          python verification/run_exported_graph.py "$RUNNER_TEMP/flightdeck" "${options[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: flightdeck-${{ matrix.target }}
-          path: flightdeck
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'restore-v0.2.0' && github.ref == 'refs/heads/main')
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          path: source
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Verify the tag and attach the tested exporters
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.mode == 'restore-v0.2.0' && 'v0.2.0' || github.ref_name }}
+        run: python verification/publish_exporter.py source dist "$RELEASE_TAG"
