@@ -165,4 +165,4 @@ For example, run `blyxc native-run packages/fd_adamw_step/batch_cli.blyx -- 2x3 
 
 Run `flightdeck plan adamw-step 2 3`. The command prints a TSV header and a row containing 192 input bytes, 72 output bytes and 264 bytes in total. These counts follow the exported FP32 signature. Intermediates, aliasing and runtime workspaces can change device peak memory.
 
-Each package also exports `*_io_bytes` and `*_budget_bundle` from its `window.blyx` module. The latter accepts a separate ceiling for each entry, validates the whole request before emission and produces the same multi-shape module for an accepted workload.
+Each package also exports `*_io_bytes` and `*_budget_bundle` from its `window.blyx` module. The latter checks each requested shape independently against one supplied byte ceiling and validates the whole request before emission. An accepted request produces the same multi-shape module as the ordinary export.
