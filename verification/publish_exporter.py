@@ -10,7 +10,8 @@ from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
-REPO = "Rahulchaube1/blyx-flightdeck"
+REPO = os.environ.get("GITHUB_REPOSITORY", "")
+REPOSITORY_ID = "1474286763"
 BINARIES = ("flightdeck-linux-x64.tar.gz", "flightdeck-macos-arm64.tar.gz", "flightdeck-windows-x64.exe")
 BEGIN = "<!-- flightdeck-exporter-downloads -->"
 END = "<!-- end-flightdeck-exporter-downloads -->"
@@ -49,7 +50,7 @@ def main():
     parser.add_argument("dist", type=Path)
     parser.add_argument("tag")
     args = parser.parse_args()
-    if os.environ.get("GITHUB_REPOSITORY") != REPO or not re.fullmatch(r"v\d+\.\d+\.\d+", args.tag):
+    if os.environ.get("GITHUB_REPOSITORY_ID") != REPOSITORY_ID or REPO.casefold() not in {"rahulchaube1/blyx-flightdeck", "blyx-lang-space/blyx-flightdeck"} or not re.fullmatch(r"v\d+\.\d+\.\d+", args.tag):
         raise ValueError("Unexpected repository or version tag")
     source, dist, tag = args.source.resolve(), args.dist.resolve(), args.tag
     rev = subprocess.check_output(["git", "-C", source, "rev-parse", "HEAD"], text=True).strip()
@@ -90,6 +91,8 @@ def main():
         section.append("For multiple shapes at this tag, run the corresponding package's `batch_cli.blyx` from the source archive.")
     else:
         section.append("`flightdeck bundle WORKFLOW ROWSxWIDTH [ROWSxWIDTH ...]` exports one named function per distinct shape. Run `flightdeck list` for all 50 workflows.")
+    if tag == "v0.3.0":
+        section.append("Use `flightdeck plan WORKFLOW ROWS WIDTH` to report the declared input and output bytes of the selected FP32 graph.")
     section.extend(["", f"The three native builds used [{rev[:12]}](https://github.com/{REPO}/tree/{rev}) and compared their output with the Blyx package APIs."])
     notes = (release.get("body") or "").strip()
     if BEGIN in notes:

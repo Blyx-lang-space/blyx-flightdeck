@@ -1,0 +1,18 @@
+use std::cli;
+use std::text;
+use batch;
+use window;
+
+fn main() {
+    let bytes = fd_reglu_backward_io_bytes(2, 3);
+    if len(bytes) != 3 || at(bytes, 0) != 72.0 || at(bytes, 1) != 72.0 || at(bytes, 2) != 144.0 { process_exit(1); }
+    if len(fd_reglu_backward_io_bytes(0, 4)) != 0 || len(fd_reglu_backward_io_bytes(1048577, 1)) != 0 { process_exit(2); }
+    let largest = fd_reglu_backward_io_bytes(1048576, 1048576);
+    if at(largest, 2) != 26388279066624.0 { process_exit(3); }
+    let shapes = args_push(args_push(args_push(args_new(), "2x3"), "1x4"), "2x3");
+    let actual = fd_reglu_backward_budget_bundle(shapes, 144);
+    if actual == "" || actual != fd_reglu_backward_shape_bundle(shapes) { process_exit(4); }
+    if fd_reglu_backward_budget_bundle(shapes, 143) != "" { process_exit(5); }
+    if fd_reglu_backward_budget_bundle(args_push(args_push(args_new(), "2x3"), "01x4"), 144) != "" { process_exit(6); }
+    if fd_reglu_backward_budget_bundle(args_new(), 144) != "" || fd_reglu_backward_budget_bundle(shapes, -1) != "" { process_exit(7); }
+}

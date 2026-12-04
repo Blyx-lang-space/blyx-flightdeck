@@ -2,7 +2,7 @@ use std::cli;
 use std::text;
 use amsgrad_step;
 
-fn batch_dimension(raw: str) -> i64 {
+pub fn fd_amsgrad_step_dimension(raw: str) -> i64 {
     if raw == "" || text_starts(raw, "0") { return 0; }
     let mut rest = raw;
     let mut value = 0;
@@ -28,8 +28,8 @@ pub fn fd_amsgrad_step_shape_bundle(shapes: arglist) -> str {
         let shape = args_at(shapes, i);
         let pair = text_split(shape, "x");
         if args_len(pair) != 2 { return ""; }
-        let rows = batch_dimension(args_at(pair, 0));
-        let width = batch_dimension(args_at(pair, 1));
+        let rows = fd_amsgrad_step_dimension(args_at(pair, 0));
+        let width = fd_amsgrad_step_dimension(args_at(pair, 1));
         if rows == 0 || width == 0 { return ""; }
         let mut j = 0;
         while j < args_len(seen) && args_at(seen, j) != shape { j += 1; }

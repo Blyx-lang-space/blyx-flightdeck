@@ -1,0 +1,26 @@
+use std::cli;
+use std::text;
+use batch;
+
+// Logical argument and result bytes for one graph signature, excluding intermediate tensors.
+pub fn fd_logsoftmax_backward_io_bytes(rows: i64, width: i64) -> vector {
+    if rows < 1 || width < 1 || rows > 1048576 || width > 1048576 { return []; }
+    let bytes = rows * width * 4;
+    [bytes * 2, bytes * 2, bytes * 4]
+}
+
+// Check every entry before constructing the exported module. Entries execute independently.
+pub fn fd_logsoftmax_backward_budget_bundle(shapes: arglist, max_io_bytes: i64) -> str {
+    if max_io_bytes < 0 || args_len(shapes) == 0 { return ""; }
+    let mut i = 0;
+    while i < args_len(shapes) {
+        let pair = text_split(args_at(shapes, i), "x");
+        if args_len(pair) != 2 { return ""; }
+        let rows = fd_logsoftmax_backward_dimension(args_at(pair, 0));
+        let width = fd_logsoftmax_backward_dimension(args_at(pair, 1));
+        let footprint = fd_logsoftmax_backward_io_bytes(rows, width);
+        if len(footprint) == 0 || at(footprint, 2) > at([max_io_bytes], 0) { return ""; }
+        i += 1;
+    }
+    fd_logsoftmax_backward_shape_bundle(shapes)
+}

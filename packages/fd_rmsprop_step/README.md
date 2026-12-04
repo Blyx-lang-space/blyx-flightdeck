@@ -33,3 +33,10 @@ The [Blyx framework editor source](https://github.com/Rahulchaube1/blyxxxx/tree/
 Import `vendor::fd_rmsprop_step::batch` and pass a Blyx argument list of shape strings to `fd_rmsprop_step_shape_bundle(shapes)`. For instance, `2x3`, `1x4`, `2x3` yields one StableHLO module with entries `@main_2x3` and `@main_1x4` in that order. Each entry has the same tensors and computation as the corresponding `fd_rmsprop_step_graph(rows, width)` module. Repeated shapes share an entry. A dimension must be a canonical decimal between 1 and 1,048,576. Empty lists and invalid shapes return an empty string.
 
 From the extracted Nest package, run `blyxc native-run vendor/fd_rmsprop_step/batch_cli.blyx -- 2x3 1x4 2x3 > model.mlir`. A successful call writes the complete module. An invalid request exits with status 2 and writes its diagnostic to standard error.
+
+<!-- blyx-window-api -->
+## Budget graph inputs and outputs
+
+Import `vendor::fd_rmsprop_step::window`. At a shape of 2 × 3, this graph has 4 FP32 input tensor(s) and 2 FP32 result tensor(s). `fd_rmsprop_step_io_bytes(2, 3)` reports 96 input bytes, 48 output bytes and 144 bytes in total. Shape dimensions range from 1 to 1,048,576.
+
+Pass a list of canonical shapes and a per-entry byte ceiling to `fd_rmsprop_step_budget_bundle(shapes, max_io_bytes)`. An invalid shape or any entry above the ceiling yields an empty string before export. An accepted bundle is byte-identical to the normal multi-shape graph. The count describes the public function signature. Device peak memory also depends on intermediate buffers, aliasing, the backend and the execution schedule.

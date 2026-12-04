@@ -36,7 +36,7 @@ def main():
     slugs = [p["slug"] for p in json.loads((source / "catalog.json").read_bytes())]
     assert len(slugs) == len(set(slugs)) == 50
     if not args.legacy:
-        assert run([executable, "--version"]) == b"flightdeck 0.2.1\n"
+        assert run([executable, "--version"]) == b"flightdeck 0.3.0\n"
         assert run([executable, "list"]).decode().splitlines() == slugs
         assert b"bundle WORKFLOW" in run([executable, "--help"])
 
@@ -47,6 +47,11 @@ def main():
         assert expected == reference, f"{slug} single-shape exports differ from the package"
         if not args.legacy:
             actual = run([executable, "bundle", slug, "2x3", "1x4", "2x3"])
+            signature = run([executable, slug, "2", "3"]).splitlines()[1]
+            inputs, outputs = (side.count(b"tensor<2x3xf32>") for side in signature.split(b" -> "))
+            assert inputs and outputs
+            expected_plan = f"input_bytes\toutput_bytes\ttotal_bytes\n{24*inputs}\t{24*outputs}\t{24*(inputs+outputs)}\n"
+            assert run([executable, "plan", slug, "2", "3"]).decode() == expected_plan, slug
             assert actual == reference, f"{slug} bundled output differs from the package"
 
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -55,6 +60,7 @@ def main():
     invalid = [[], ["unknown", "2", "7"], ["logistic-loss", "0", "4"],
                ["logistic-loss", "2", "3x"], ["logistic-loss", "1048576", "1048576"]]
     if not args.legacy:
+        invalid.extend([["plan", "unknown", "2", "3"], ["plan", "adamw-step", "0", "2"]])
         for bad in ("", "3", "2X3", "2x3x1", "0x3", "02x3", "1x00", "1x1048577", "65536x65536"):
             invalid.append(["bundle", "adamw-step", "2x3", bad])
         invalid.extend([["bundle", "adamw-step"], ["bundle", "unknown", "1x1"]])

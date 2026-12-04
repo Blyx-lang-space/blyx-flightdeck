@@ -122,7 +122,7 @@ fn list_workflows() {
 }
 
 fn usage() -> str {
-    "Usage: flightdeck WORKFLOW ROWS WIDTH\n       flightdeck bundle WORKFLOW ROWSxWIDTH [ROWSxWIDTH ...]\n       flightdeck list\n       flightdeck --version"
+    "Usage: flightdeck WORKFLOW ROWS WIDTH\n       flightdeck bundle WORKFLOW ROWSxWIDTH [ROWSxWIDTH ...]\n       flightdeck plan WORKFLOW ROWS WIDTH\n       flightdeck list\n       flightdeck --version"
 }
 
 fn check_elements(rows: i64, width: i64) {
@@ -165,17 +165,32 @@ fn emit_bundle(name: str, args: arglist) {
     println!(args_join(args_push(parts, "}"), "\n"));
 }
 
+// Count allocated FP32 arguments and results declared in the exported function type.
+fn print_io_plan(name: str, rows: i64, width: i64) {
+    check_elements(rows, width);
+    let lines = text_lines(workflow_graph(name, rows, width));
+    let signature = text_split(args_at(lines, 1), " -> ");
+    let inputs = args_len(text_split(args_at(signature, 0), "tensor<")) - 1;
+    let outputs = args_len(text_split(args_at(signature, 1), "tensor<")) - 1;
+    let size = rows * width * 4;
+    println!("input_bytes\toutput_bytes\ttotal_bytes");
+    print!(inputs * size); print!("\t"); print!(outputs * size); print!("\t"); println!((inputs + outputs) * size);
+}
+
 fn main() {
     let args = cli_args();
     let count = args_len(args);
     if count == 1 {
         let command = args_at(args, 0);
-        if command == "--version" { println!("flightdeck 0.2.1"); return; }
+        if command == "--version" { println!("flightdeck 0.3.0"); return; }
         if command == "--help" { println!(usage()); return; }
         if command == "list" { list_workflows(); return; }
     }
     if count >= 3 && args_at(args, 0) == "bundle" {
         emit_bundle(args_at(args, 1), args); return;
+    }
+    if count == 4 && args_at(args, 0) == "plan" {
+        print_io_plan(args_at(args, 1), fd_dimension(args_at(args, 2)), fd_dimension(args_at(args, 3))); return;
     }
     if count != 3 { stderr_line(usage()); process_exit(2); }
     let rows = fd_dimension(args_at(args, 1));
