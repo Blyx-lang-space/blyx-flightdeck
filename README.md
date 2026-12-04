@@ -9,7 +9,7 @@ Flightdeck contains 50 composable FP32 tensor workflows written in Blyx. Export 
 
 ## Run a workflow
 
-Flightdeck 0.2.1 exports one graph at a single shape or packages several shapes into one StableHLO module. Download the executable for your platform and verify its SHA-256. [Windows x64](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/flightdeck-windows-x64.exe) · [Linux x64](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/flightdeck-linux-x64.tar.gz) · [macOS Arm64](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/flightdeck-macos-arm64.tar.gz) · [Checksums](https://github.com/Rahulchaube1/blyx-flightdeck/releases/download/v0.2.1/SHA256SUMS)
+Flightdeck 0.3.0 reports the input and output byte counts for a graph, exports one shape, or bundles several shapes into a StableHLO module. Download the executable for your platform and verify its SHA-256. [Windows x64](https://github.com/Blyx-lang-space/blyx-flightdeck/releases/download/v0.3.0/flightdeck-windows-x64.exe) · [Linux x64](https://github.com/Blyx-lang-space/blyx-flightdeck/releases/download/v0.3.0/flightdeck-linux-x64.tar.gz) · [macOS Arm64](https://github.com/Blyx-lang-space/blyx-flightdeck/releases/download/v0.3.0/flightdeck-macos-arm64.tar.gz) · [Checksums](https://github.com/Blyx-lang-space/blyx-flightdeck/releases/download/v0.3.0/SHA256SUMS)
 
 With Homebrew on Apple Silicon macOS or x86-64 Linux, run `brew install rahulchaube1/blyx/flightdeck`. On Windows x64, add the Blyx bucket to Scoop once and install the same `flightdeck` command.
 
@@ -35,11 +35,11 @@ Every argument and output has shape [rows, width]. Reductions apply to the width
 Nest can install an individual module and its reviewed example. From a clean directory, run the following commands to export the example graph.
 
 ```sh
-nest demo fd_masked_attention@0.2.0
+nest demo fd_masked_attention@0.3.0
 blyxc native-run fd_masked_attention-demo/main.blyx
 ```
 
-Use `nest add fd_masked_attention@0.2.0` in an existing Blyx project to import the module. The editor bundles the workflow sources and adds **Blyx Flightdeck: Open Training Workflow** to the Command Palette. [Nest package](https://nest.blyx-lang.space/packages/fd_masked_attention.html) · [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=RahulChaube.blyx-flightdeck) · [Open VSX](https://open-vsx.org/extension/RahulChaube/blyx-flightdeck)
+Use `nest add fd_masked_attention@0.3.0` in an existing Blyx project to import the module. The editor bundles the workflow sources and adds **Blyx Flightdeck: Open Training Workflow** to the Command Palette. [Nest package](https://nest.blyx-lang.space/packages/fd_masked_attention.html) · [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=RahulChaube.blyx-flightdeck) · [Open VSX](https://open-vsx.org/extension/RahulChaube/blyx-flightdeck)
 
 ## Validation
 

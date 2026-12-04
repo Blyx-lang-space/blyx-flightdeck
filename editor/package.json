@@ -16,7 +16,7 @@
   "main": "./extension.cjs",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Rahulchaube1/blyx-flightdeck.git"
+    "url": "https://github.com/Blyx-lang-space/blyx-flightdeck.git"
   },
   "homepage": "https://www.blyx-lang.space/frameworks/flightdeck",
   "contributes": {
