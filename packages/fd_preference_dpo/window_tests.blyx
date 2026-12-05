@@ -15,4 +15,12 @@ fn main() {
     if fd_preference_dpo_budget_bundle(shapes, 167) != "" { process_exit(5); }
     if fd_preference_dpo_budget_bundle(args_push(args_push(args_new(), "2x3"), "01x4"), 168) != "" { process_exit(6); }
     if fd_preference_dpo_budget_bundle(args_new(), 168) != "" || fd_preference_dpo_budget_bundle(shapes, -1) != "" { process_exit(7); }
+
+    let requested = args_push(args_push(args_push(args_new(), "2x3"), "3x4"), "2x3");
+    if fd_preference_dpo_peak_io_bytes(requested) != 336 { process_exit(41); }
+    if fd_preference_dpo_budget_bundle(requested, 335) != "" { process_exit(42); }
+    if fd_preference_dpo_budget_bundle(requested, 336) != fd_preference_dpo_shape_bundle(requested) { process_exit(43); }
+    if fd_preference_dpo_peak_io_bytes(args_push(requested, "2x0")) != -1 { process_exit(44); }
+    if fd_preference_dpo_peak_io_bytes(args_new()) != -1 { process_exit(45); }
+    if fd_preference_dpo_peak_io_bytes(args_push(args_new(), "1048576x1048576")) != 30786325577728 { process_exit(46); }
 }

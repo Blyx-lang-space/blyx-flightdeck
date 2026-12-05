@@ -9,18 +9,28 @@ pub fn fd_adamw_step_io_bytes(rows: i64, width: i64) -> vector {
     [bytes * 8, bytes * 3, bytes * 11]
 }
 
-// Check every entry before constructing the exported module. Entries execute independently.
-pub fn fd_adamw_step_budget_bundle(shapes: arglist, max_io_bytes: i64) -> str {
-    if max_io_bytes < 0 || args_len(shapes) == 0 { return ""; }
+// Return the largest logical argument-plus-result footprint across independent shapes.
+pub fn fd_adamw_step_peak_io_bytes(shapes: arglist) -> i64 {
+    if args_len(shapes) == 0 { return -1; }
+    let mut peak = 0;
     let mut i = 0;
     while i < args_len(shapes) {
         let pair = text_split(args_at(shapes, i), "x");
-        if args_len(pair) != 2 { return ""; }
+        if args_len(pair) != 2 { return -1; }
         let rows = fd_adamw_step_dimension(args_at(pair, 0));
         let width = fd_adamw_step_dimension(args_at(pair, 1));
-        let footprint = fd_adamw_step_io_bytes(rows, width);
-        if len(footprint) == 0 || at(footprint, 2) > at([max_io_bytes], 0) { return ""; }
+        if rows == 0 || width == 0 { return -1; }
+        let bytes = rows * width * 4 * 11;
+        if bytes > peak { peak = bytes; }
         i += 1;
     }
+    peak
+}
+
+// Check the exact integer byte limit before building an MLIR module.
+pub fn fd_adamw_step_budget_bundle(shapes: arglist, max_io_bytes: i64) -> str {
+    if max_io_bytes < 0 { return ""; }
+    let peak = fd_adamw_step_peak_io_bytes(shapes);
+    if peak < 0 || peak > max_io_bytes { return ""; }
     fd_adamw_step_shape_bundle(shapes)
 }

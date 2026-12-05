@@ -122,7 +122,7 @@ fn list_workflows() {
 }
 
 fn usage() -> str {
-    "Usage: flightdeck WORKFLOW ROWS WIDTH\n       flightdeck bundle WORKFLOW ROWSxWIDTH [ROWSxWIDTH ...]\n       flightdeck plan WORKFLOW ROWS WIDTH\n       flightdeck list\n       flightdeck --version"
+    "Usage: flightdeck WORKFLOW ROWS WIDTH\n       flightdeck bundle WORKFLOW ROWSxWIDTH [ROWSxWIDTH ...]\n       flightdeck plan WORKFLOW ROWS WIDTH\n       flightdeck peak-io WORKFLOW ROWSxWIDTH [ROWSxWIDTH ...]\n       flightdeck list\n       flightdeck --version"
 }
 
 fn check_elements(rows: i64, width: i64) {
@@ -132,24 +132,31 @@ fn check_elements(rows: i64, width: i64) {
     }
 }
 
+fn checked_shape(shape: str) -> arglist {
+    let dimensions = text_split(shape, "x");
+    if args_len(dimensions) != 2 {
+        stderr_line("Expected ROWSxWIDTH, for example 2x3."); process_exit(2);
+    }
+    let row_text = args_at(dimensions, 0);
+    let width_text = args_at(dimensions, 1);
+    let rows = fd_dimension(row_text);
+    let width = fd_dimension(width_text);
+    if row_text != int_text(rows) || width_text != int_text(width) {
+        stderr_line("Shape dimensions must use canonical decimal spelling, for example 2x3."); process_exit(2);
+    }
+    check_elements(rows, width);
+    dimensions
+}
+
 fn emit_bundle(name: str, args: arglist) {
     let mut seen = args_new();
     let mut parts = args_push(args_new(), "module {");
     let mut i = 2;
     while i < args_len(args) {
         let shape = args_at(args, i);
-        let dimensions = text_split(shape, "x");
-        if args_len(dimensions) != 2 {
-            stderr_line("Expected ROWSxWIDTH, for example 2x3."); process_exit(2);
-        }
-        let row_text = args_at(dimensions, 0);
-        let width_text = args_at(dimensions, 1);
-        let rows = fd_dimension(row_text);
-        let width = fd_dimension(width_text);
-        if row_text != int_text(rows) || width_text != int_text(width) {
-            stderr_line("Shape dimensions must use canonical decimal spelling, for example 2x3."); process_exit(2);
-        }
-        check_elements(rows, width);
+        let dimensions = checked_shape(shape);
+        let rows = fd_dimension(args_at(dimensions, 0));
+        let width = fd_dimension(args_at(dimensions, 1));
         let mut j = 0;
         while j < args_len(seen) && args_at(seen, j) != shape { j += 1; }
         if j == args_len(seen) {
@@ -177,17 +184,34 @@ fn print_io_plan(name: str, rows: i64, width: i64) {
     print!(inputs * size); print!("\t"); print!(outputs * size); print!("\t"); println!((inputs + outputs) * size);
 }
 
+fn print_peak_io(name: str, args: arglist) {
+    let signature = args_at(text_lines(workflow_graph(name, 1, 1)), 1);
+    let operands_and_results = args_len(text_split(signature, "tensor<")) - 1;
+    let mut biggest = 0;
+    let mut i = 2;
+    while i < args_len(args) {
+        let dims = checked_shape(args_at(args, i));
+        let size = fd_dimension(args_at(dims, 0)) * fd_dimension(args_at(dims, 1)) * 4 * operands_and_results;
+        if size > biggest { biggest = size; }
+        i += 1;
+    }
+    println!(biggest);
+}
+
 fn main() {
     let args = cli_args();
     let count = args_len(args);
     if count == 1 {
         let command = args_at(args, 0);
-        if command == "--version" { println!("flightdeck 0.3.0"); return; }
+        if command == "--version" { println!("flightdeck 0.4.0"); return; }
         if command == "--help" { println!(usage()); return; }
         if command == "list" { list_workflows(); return; }
     }
     if count >= 3 && args_at(args, 0) == "bundle" {
         emit_bundle(args_at(args, 1), args); return;
+    }
+    if count >= 3 && args_at(args, 0) == "peak-io" {
+        print_peak_io(args_at(args, 1), args); return;
     }
     if count == 4 && args_at(args, 0) == "plan" {
         print_io_plan(args_at(args, 1), fd_dimension(args_at(args, 2)), fd_dimension(args_at(args, 3))); return;

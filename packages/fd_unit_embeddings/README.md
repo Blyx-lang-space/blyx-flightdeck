@@ -40,3 +40,7 @@ From the extracted Nest package, run `blyxc native-run vendor/fd_unit_embeddings
 Import `vendor::fd_unit_embeddings::window`. At a shape of 2 × 3, this graph has 2 FP32 input tensor(s) and 2 FP32 result tensor(s). `fd_unit_embeddings_io_bytes(2, 3)` reports 48 input bytes, 48 output bytes and 96 bytes in total. Shape dimensions range from 1 to 1,048,576.
 
 Pass a list of canonical shapes and a per-entry byte ceiling to `fd_unit_embeddings_budget_bundle(shapes, max_io_bytes)`. An invalid shape or any entry above the ceiling yields an empty string before export. An accepted bundle is byte-identical to the normal multi-shape graph. The count describes the public function signature. Device peak memory also depends on intermediate buffers, aliasing, the backend and the execution schedule.
+
+## Measure a batch of graph shapes
+
+Import `vendor::fd_unit_embeddings::window` and call `fd_unit_embeddings_peak_io_bytes(shapes)` to find the largest logical input-plus-output footprint of independently executed shapes before emitting MLIR. The function returns bytes, or −1 for an empty list or invalid shape. Runtime temporaries and allocator overhead are outside this estimate.

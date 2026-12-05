@@ -91,7 +91,9 @@ def main():
         section.append("For multiple shapes at this tag, run the corresponding package's `batch_cli.blyx` from the source archive.")
     else:
         section.append("`flightdeck bundle WORKFLOW ROWSxWIDTH [ROWSxWIDTH ...]` exports one named function per distinct shape. Run `flightdeck list` for all 50 workflows.")
-    if tag == "v0.3.0":
+    if tag == "v0.4.0":
+        section.append("Run `flightdeck peak-io WORKFLOW ROWSxWIDTH [ROWSxWIDTH ...]` to get the largest declared input-plus-output byte count across independently run shapes.")
+    if tag in ("v0.3.0", "v0.4.0"):
         section.append("Use `flightdeck plan WORKFLOW ROWS WIDTH` to report the declared input and output bytes of the selected FP32 graph.")
     section.extend(["", f"The three native builds used [{rev[:12]}](https://github.com/{REPO}/tree/{rev}) and compared their output with the Blyx package APIs."])
     notes = (release.get("body") or "").strip()

@@ -166,3 +166,7 @@ For example, run `blyxc native-run packages/fd_adamw_step/batch_cli.blyx -- 2x3 
 Run `flightdeck plan adamw-step 2 3`. The command prints a TSV header and a row containing 192 input bytes, 72 output bytes and 264 bytes in total. These counts follow the exported FP32 signature. Intermediates, aliasing and runtime workspaces can change device peak memory.
 
 Each package also exports `*_io_bytes` and `*_budget_bundle` from its `window.blyx` module. The latter checks each requested shape independently against one supplied byte ceiling and validates the whole request before emission. An accepted request produces the same multi-shape module as the ordinary export.
+
+## Choose a shape within a memory budget
+
+Run `flightdeck peak-io adamw-step 2x3 3x4 2x3` to get `528` bytes. AdamW declares eight inputs and three results for each shape. The largest shape has twelve FP32 elements in each tensor, so the calculation is 11 × 12 × 4. The command validates all shapes before printing. The estimate covers the declared tensors for one call. Runtime allocations and intermediate storage can change device memory use.
